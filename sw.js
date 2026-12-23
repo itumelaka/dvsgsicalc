@@ -1,4 +1,4 @@
-const cacheName = 'dvs-gsi-clay-v8';
+const cacheName = 'dvs-gsi-clay-v9';
 const scope = self.registration.scope;
 const shell = ['index.html', 'app.mjs', 'record.mjs', 'signal.mjs', 'manifest.webmanifest', 'assets/icon.svg', 'assets/logo-dvs.webp'];
 const shellUrls = shell.map(path => new URL(path, scope).href);
@@ -28,7 +28,8 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cache = await caches.open(cacheName);
       try {
-        const response = await fetch(request);
+        // Skip the browser's own 10-minute copy, or an old page can meet a new app.mjs.
+        const response = await fetch(indexUrl, { cache: 'no-cache' });
         if (response.ok) await cache.put(indexUrl, response.clone());
         return response;
       } catch {

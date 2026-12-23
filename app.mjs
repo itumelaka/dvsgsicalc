@@ -52,8 +52,16 @@ function calculate() {
   $('gsi').textContent = result ? formatGsi(result.gsi) + '%' : '—';
   $('total').textContent = result ? result.total.toFixed(2) + ' g' : '—';
   $('weight').textContent = result ? result.b.toLocaleString('en-MY') + ' g' : '—';
-  $('status').textContent = result ? category(result.gsi) : 'DATA TIDAK SAH';
-  $('error').textContent = result ? ''
+  // An untouched form is not a mistake; only complete readings can be wrong.
+  const blank = ['body', 'left', 'right'].some(field => !$(field).value.trim() && !$(field).validity.badInput);
+  const label = result ? category(result.gsi) : blank ? 'ISI BERAT' : 'DATA TIDAK SAH';
+  const range = result ? (label.startsWith('DALAM') ? 'in' : 'out') : blank ? 'empty' : 'out';
+  for (const id of ['status', 'miniStatus']) {
+    $(id).textContent = label;
+    $(id).dataset.range = range;
+  }
+  $('miniGsi').textContent = $('gsi').textContent;
+  $('error').textContent = result || blank ? ''
     : 'Sila isi berat dalam gram. Berat badan mesti melebihi 0 dan jumlah testis tidak boleh melebihi berat badan.';
   return result;
 }
@@ -122,6 +130,8 @@ function render() {
   $('logout').hidden = !session;
   $('logout').disabled = busy;
   $('save').disabled = isDisabled;
+  $('saveNext').disabled = isDisabled;
+  $('cloudAccess').classList.toggle('signed', signedIn);
   $('reset').disabled = busy;
   $('csv').disabled = isDisabled;
   $('refresh').disabled = isDisabled;
@@ -261,7 +271,7 @@ function resetForm() {
   calculate();
 }
 
-async function saveRecord() {
+async function saveRecord(next = false) {
   const record = formRecord();
   if (!record) return;
   const active = session;
@@ -278,7 +288,13 @@ async function saveRecord() {
     const { record: saved } = await response.json();
     if (session !== active) return;
     liveRecords = [saved, ...(liveRecords ?? []).filter(item => item.recordKey !== saved.recordKey)];
-    notify('Rekod ' + saved.id + ' disahkan tersimpan dalam Google Sheets.');
+    if (next) {
+      for (const field of ['id', 'age', 'body', 'left', 'right']) $(field).value = '';
+      pendingSave = null;
+      calculate();
+    }
+    notify('Rekod ' + saved.id + ' disahkan tersimpan dalam Google Sheets.' + (next ? ' Isi ayam seterusnya.' : ''));
+    if (next) $('id').focus();
   });
 }
 
@@ -334,7 +350,8 @@ for (const field of fields) $(field).addEventListener('input', () => {
   calculate();
   notify('');
 });
-$('save').addEventListener('click', saveRecord);
+$('save').addEventListener('click', () => saveRecord());
+$('saveNext').addEventListener('click', () => saveRecord(true));
 $('reset').addEventListener('click', () => {
   resetForm();
   notify('Borang dikosongkan. Rekod tersimpan kekal.');

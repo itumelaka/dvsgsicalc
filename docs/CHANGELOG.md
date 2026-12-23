@@ -1,5 +1,14 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v9)
+- Label "Prototaip" dan "Clay Edition" dibuang daripada aplikasi; nota julat rujukan sementara dikekalkan.
+- **Simpan & Ayam Seterusnya:** simpan, kemudian kosongkan ID, umur dan berat; baka, tarikh dan lokasi dikekalkan.
+- Keputusan GSI ringkas dipaparkan berhampiran butang Simpan pada telefon.
+- Warna kategori: hijau dalam julat, oren luar julat atau data tidak sah, kelabu belum diisi.
+- Borang kosong memaparkan "ISI BERAT". Kotak akaun dikecilkan selepas log masuk.
+- Halaman utama tidak lagi diambil daripada salinan sementara pelayar, supaya halaman dan kod sentiasa sepadan.
+- Versi cache: `dvs-gsi-clay-v9`.
+
 ## 23 Disember 2026 (v8)
 - **Penunjuk sambungan:** bar isyarat memaparkan masa ulang-alik sebenar ke pelayan GSI (`/health`), diukur semula setiap 20 saat semasa halaman terbuka. Ia bukan bacaan bar isyarat telefon atau kelajuan Mbps.
 - Had: bawah 250 ms Laju; bawah 600 ms Baik; bawah 1500 ms Perlahan; selebihnya Lemah; tiada jawapan bermaksud Tiada sambungan.

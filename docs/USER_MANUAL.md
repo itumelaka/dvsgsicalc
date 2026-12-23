@@ -24,6 +24,7 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 1. Pastikan akaun DVS masih login dan sambungan internet aktif.
 2. Semak semua butiran pemeriksaan **sebenar** sebelum menyimpan.
 3. Klik **Simpan Rekod**.
+   - Untuk beberapa ekor ayam dari buku catatan, guna **Simpan & Ayam Seterusnya**. Baka, tarikh dan lokasi dikekalkan; semak **Tarikh Pemeriksaan** ikut catatan buku.
 4. Tunggu mesej hijau seperti **“Rekod [ID] disahkan tersimpan dalam Google Sheets.”**. Mesej ini menandakan permintaan simpan telah disahkan oleh backend.
 5. Semak rekod di bahagian **Sejarah Pemeriksaan**; klik **Muat Semula Sejarah** untuk memuatkan data terkini.
 

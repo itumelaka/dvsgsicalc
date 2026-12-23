@@ -1,4 +1,4 @@
-# DVS GSI Calculator — 3D Clay PWA
+# DVS GSI Calculator 3D
 
 **Aplikasi:** https://itumelaka.github.io/dvsgsicalc/  
 **Status teknikal (22 November 2026):** Login Google DVS, pengiraan GSI LIVE, bacaan sejarah dan **simpan rekod production ke Google Sheets** telah berjaya diperhatikan. Ini **bukan** pengesahan saintifik atau kelulusan penggunaan rasmi organisasi.
