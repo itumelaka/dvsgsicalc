@@ -19,4 +19,4 @@ Pada 22 November 2026, pengguna menunjukkan respons GET sejarah HTTP 200 selepas
 EBV, ramalan kesuburan, norma khusus baka, carta purata GSI bulanan tanpa data rujukan, pemadaman cloud oleh pengguna, dan pengesahan rasmi sistem sebagai alat diagnostik.
 
 ## Baki tugas
-Penyelarasan kod sumber Worker di GitHub dengan bundle production yang telah dikemas kini terus di Cloudflare; ujian kawalan akses dan operasi penulisan tanpa rekod dummy; semakan SOP, keselamatan data, dan kelulusan penggunaan organisasi. Rujuk [checkpoint](CHECKPOINT_2026-11-22.md) serta [security](SECURITY_RELEASE.md).
+Senarai admin dan pegawai yang dibenarkan; ujian pada telefon sebenar; semakan SOP, keselamatan data, dan kelulusan penggunaan organisasi. Rujuk [checkpoint](CHECKPOINT_2026-11-22.md) serta [security](SECURITY_RELEASE.md).

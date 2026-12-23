@@ -30,29 +30,57 @@ export function loading(text) {
   loadTimer = setTimeout(() => { $('fxLoad').hidden = false; }, 180);
 }
 
-let revealTimer;
-export function reveal(name) {
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const painted = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+// Resolves when the named animation has really finished; the timer only covers a browser that never says so.
+function finished(name, limit) {
+  const box = $('fxReveal');
+  return new Promise(resolve => {
+    const stop = () => {
+      clearTimeout(timer);
+      box.removeEventListener('animationend', heard);
+      resolve();
+    };
+    const heard = event => { if (event.animationName === name) stop(); };
+    const timer = setTimeout(stop, limit);
+    box.addEventListener('animationend', heard);
+  });
+}
+
+let show = 0;
+// One stage at a time: a slow phone makes the show longer, never shorter.
+export async function reveal(name) {
+  const box = $('fxReveal');
   const page = document.body.classList;
+  const current = ++show;
+  const over = () => current !== show;
   page.remove('enter');
   if (calm()) return;
-  const finish = () => {
-    clearTimeout(revealTimer);
-    $('fxReveal').hidden = true;
+  const play = async (stage, animation, limit) => {
+    await painted();
+    if (over()) return;
+    const end = animation && finished(animation, limit);
+    box.dataset.stage = stage;
+    await end;
   };
+  box.onclick = null;
+  box.dataset.stage = 'ready';
   $('fxRevealName').textContent = name;
-  $('fxReveal').hidden = false;
-  // End with the animation itself: a clock runs ahead on a phone that starts drawing late.
-  $('fxReveal').onanimationend = event => { if (event.animationName === 'fx-out') finish(); };
-  const shown = performance.now();
-  $('fxReveal').onclick = () => {
-    if (performance.now() - shown < 900) return; // The second half of a double tap is not a skip.
-    finish();
-    page.remove('enter');
-  };
-  void document.body.offsetWidth; // Restart the animation on every visit.
+  box.hidden = false;
+  await wait(400); // The phone keyboard slides away and the picture is prepared.
+  await play('drop', 'drop', 4000);
+  await play('shake', 'shake', 5000);
+  await play('pop', 'leap', 6000);
+  if (over()) return;
+  let skip;
+  const tapped = new Promise(resolve => { skip = resolve; });
+  box.onclick = skip; // Only once the rooster is out.
+  await Promise.race([wait(1500), tapped]);
+  if (over()) return;
   page.add('enter');
-  clearTimeout(revealTimer);
-  revealTimer = setTimeout(finish, 12000); // Only if the browser never reports the end.
+  await play('out', 'fx-out', 2500);
+  if (!over()) box.hidden = true;
 }
 
 let doneTimer;

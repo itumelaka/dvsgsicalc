@@ -600,5 +600,11 @@ render();
 prepareLogin();
 checkSignal();
 if ('serviceWorker' in navigator) {
+  // Use a new release straight away, but never while somebody is signed in or typing.
+  const updating = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const typed = ['id', 'breed', 'age', 'body', 'left', 'right'].some(field => $(field).value.trim());
+    if (updating && !session && !busy && !typed) location.reload();
+  });
   navigator.serviceWorker.register('./sw.js').catch(error => console.warn('PWA service worker:', error));
 }

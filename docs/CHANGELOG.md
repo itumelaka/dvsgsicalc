@@ -1,5 +1,10 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v17)
+- Animasi telur dimainkan peringkat demi peringkat; peringkat seterusnya hanya bermula selepas yang sebelumnya selesai, supaya tidak terpotong pada telefon. Langkau hanya selepas ayam keluar.
+- Aplikasi memuatkan versi baharu sendiri jika belum log masuk dan borang kosong. Nombor versi dipaparkan di bawah halaman.
+- Versi cache: `dvs-gsi-clay-v17`.
+
 ## 23 Disember 2026 (v16 + API 6ad57410)
 - **Maklumat ladang:** nama pemilik, no. telefon dan ID Premis diisi semasa memulakan lawatan. ID Premis kosong disimpan sebagai `TIADA`.
 - Ladang yang pernah direkod mengisi maklumatnya sendiri dan boleh dibetulkan.

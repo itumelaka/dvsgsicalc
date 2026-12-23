@@ -16,26 +16,34 @@
 @keyframes ground{0%,50%,100%{transform:none}25%,75%{transform:scale(.62);opacity:.55}}
 @keyframes breathe{to{opacity:.55}}@keyframes fx-in{from{opacity:0}}
 
-/* Welcome: drop, shake, crack, and the rooster jumps at the viewer */
-.fx-reveal{background:radial-gradient(circle at 50% 42%,#4168d8,#142e79 62%,#0b1a4b);animation:fx-out .4s 4.2s ease-in forwards}
-.fx-reveal .egg3d{animation:drop .7s .4s cubic-bezier(.3,1.4,.5,1) backwards,shake .6s 1.2s linear 2}
-.fx-reveal .top{animation:top-off .9s 2.4s cubic-bezier(.15,.7,.4,1) forwards}
-.fx-reveal .bottom{animation:bottom-off .7s 2.8s ease-in forwards}
-.fx-reveal .bird{animation:leap 1.4s 2.4s cubic-bezier(.2,.9,.3,1) forwards}
-.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fff,#ffe58a 28%,transparent 65%);opacity:0;animation:flash .6s 2.36s ease-out}
-.bits{position:absolute;inset:0;transform-style:preserve-3d}.bits i{position:absolute;left:50%;top:50%;width:13px;height:22px;margin:-11px;border-radius:70% 10% 70% 10%;background:#ffd93b;opacity:0;animation:burst 1.6s 2.4s cubic-bezier(.1,.7,.3,1)}
+/* Welcome: each stage is started by fx.mjs after the previous one ends */
+.fx-reveal{background:radial-gradient(circle at 50% 42%,#4168d8,#142e79 62%,#0b1a4b);animation:fx-in .25s}
+.fx-reveal[data-stage=ready] .egg3d,.fx-reveal>p,.fx-reveal>b{opacity:0}
+.fx-reveal[data-stage=drop] .egg3d{animation:drop .8s cubic-bezier(.3,1.4,.5,1)}
+.fx-reveal[data-stage=shake] .egg3d{animation:shake .7s linear 2}
+.fx-reveal:is([data-stage=pop],[data-stage=out]) .top{animation:top-off 1s cubic-bezier(.15,.7,.4,1) forwards}
+.fx-reveal:is([data-stage=pop],[data-stage=out]) .bottom{animation:bottom-off .8s .5s ease-in forwards}
+.fx-reveal:is([data-stage=pop],[data-stage=out]) .bird{animation:leap 1.7s cubic-bezier(.2,.9,.3,1) forwards}
+.fx-reveal:is([data-stage=pop],[data-stage=out])>p{animation:shown .4s .75s forwards}
+.fx-reveal:is([data-stage=pop],[data-stage=out])>b{animation:slam .6s .85s cubic-bezier(.2,1.5,.4,1) forwards}
+.fx-reveal[data-stage=out]{animation:fx-out .5s ease-in forwards}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fff,#ffe58a 28%,transparent 65%);opacity:0}
+.fx-reveal[data-stage=pop] .flash{animation:flash .7s ease-out}
+.bits{position:absolute;inset:0;transform-style:preserve-3d}.bits i{position:absolute;left:50%;top:50%;width:13px;height:22px;margin:-11px;border-radius:70% 10% 70% 10%;background:#ffd93b;opacity:0}
+.fx-reveal[data-stage=pop] .bits i{animation:burst 1.9s cubic-bezier(.1,.7,.3,1)}
 .bits i:nth-child(3n){background:#ff5366}.bits i:nth-child(3n+1){background:#fff}
-.fx-reveal p{margin:14px 0 0;font-size:15px;font-weight:700;animation:rise .4s 2.95s backwards}
-.fx-reveal b{max-width:100%;font-size:clamp(28px,8vw,52px);line-height:1.12;overflow-wrap:anywhere;text-shadow:0 2px 0 #b9c8f5,0 5px 0 #0b1a4b,0 14px 22px #0008;animation:slam .55s 3.05s cubic-bezier(.2,1.5,.4,1) backwards}
+.fx-reveal>p{margin:14px 0 0;font-size:15px;font-weight:700}
+.fx-reveal>b{max-width:100%;font-size:clamp(28px,8vw,52px);line-height:1.12;overflow-wrap:anywhere;text-shadow:0 2px 0 #b9c8f5,0 5px 0 #0b1a4b,0 14px 22px #0008}
+@keyframes shown{to{opacity:1}}
 @keyframes drop{from{opacity:0;transform:translateY(-420px) rotateX(200deg) rotateZ(50deg)}}
 @keyframes shake{15%{transform:rotateZ(-9deg) rotateY(-20deg)}30%{transform:rotateZ(10deg) rotateY(22deg)}45%{transform:rotateZ(-14deg) rotateY(-26deg)}60%{transform:rotateZ(15deg) rotateY(28deg)}75%{transform:rotateZ(-18deg) scale(1.07)}90%{transform:rotateZ(18deg) scale(1.12)}}
 @keyframes top-off{to{opacity:0;transform:translate3d(130px,-260px,240px) rotateX(200deg) rotateZ(150deg)}}
 @keyframes bottom-off{to{opacity:0;transform:translate3d(0,170px,-120px) rotateX(-70deg)}}
 @keyframes leap{0%{opacity:1;transform:translateY(35px) scale(.35)}42%{opacity:1;transform:translate3d(0,-20px,430px) rotateY(-24deg) rotateZ(-8deg)}70%{opacity:1;transform:translateZ(-30px) rotateY(16deg) rotateZ(3deg)}100%{opacity:1;transform:none}}
 @keyframes flash{30%{opacity:1}}@keyframes burst{0%{opacity:1;transform:scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate3d(var(--x),calc(var(--y) + 60px),var(--z)) rotate3d(1,1,.4,var(--r))}}
-@keyframes slam{from{opacity:0;transform:perspective(700px) translateZ(420px) rotateX(-35deg)}}
+@keyframes slam{from{opacity:0;transform:perspective(700px) translateZ(420px) rotateX(-35deg)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}@keyframes fx-out{to{opacity:0;transform:scale(1.12);visibility:hidden}}
-.enter .visit-bar{animation:swing .55s 4.2s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .grid>article{animation:swing .65s 4.28s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .grid>aside{animation:swing .65s 4.4s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .history{animation:swing .65s 4.52s cubic-bezier(.2,.9,.3,1.15) backwards}
+.enter .visit-bar{animation:swing .55s .15s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .grid>article{animation:swing .65s .23s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .grid>aside{animation:swing .65s .35s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .history{animation:swing .65s .47s cubic-bezier(.2,.9,.3,1.15) backwards}
 @keyframes swing{from{opacity:0;transform:perspective(1100px) translate3d(0,90px,-260px) rotateX(-48deg)}}
 
 /* Saved: a card flips in, spins its tick and flips away */
