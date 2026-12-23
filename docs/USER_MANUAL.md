@@ -1,12 +1,12 @@
 # Manual Penggunaan — DVS GSI Calculator 3D
 
 **Alamat:** https://itumelaka.github.io/dvsgsicalc/  
-**Kemas kini:** 22 November 2026 — fungsi simpan rekod Google Sheets LIVE telah berjaya digunakan.
+**Kemas kini:** 23 Disember 2026 — fungsi Rekod Peranti dibuang; semua rekod disimpan ke Google Sheets.
 
 ## 1. Log masuk
 1. Buka laman dalam Chrome, Edge atau Safari semasa internet tersedia.
 2. Pilih log masuk Google dan gunakan akaun DVS `@dvs.gov.my` yang dibenarkan.
-3. Selepas login berjaya, borang kalkulator dan sejarah pemeriksaan dipaparkan. Dalam mod Google Sheets, medan **Nama Pegawai** diisi menggunakan profil akaun login.
+3. Selepas login berjaya, borang kalkulator dan sejarah pemeriksaan dipaparkan. Medan **Nama Pegawai** diisi menggunakan profil akaun login.
 
 **Jika tidak boleh login:** pastikan akaun DVS yang betul dipilih, sambungan internet aktif dan cuba muat semula halaman. Jangan kongsi token/kod akses kepada orang lain.
 
@@ -19,7 +19,7 @@
 Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 
 ## 3. Simpan rekod ke Google Sheets
-1. Pastikan mod **Rekod Google Sheets** digunakan, akaun DVS masih login dan sambungan internet aktif.
+1. Pastikan akaun DVS masih login dan sambungan internet aktif.
 2. Semak semua butiran pemeriksaan **sebenar** sebelum menyimpan.
 3. Klik **Simpan Rekod**.
 4. Tunggu mesej hijau seperti **“Rekod [ID] disahkan tersimpan dalam Google Sheets.”**. Mesej ini menandakan permintaan simpan telah disahkan oleh backend.
@@ -33,13 +33,13 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 - **Eksport CSV:** muat turun senarai rekod yang tersedia untuk pengguna; lindungi fail eksport kerana boleh mengandungi nama pegawai dan lokasi.
 - **Cetak / PDF:** buka fungsi cetak/pengesahan pelayar.
 - **Reset:** kosongkan borang untuk pemeriksaan seterusnya; **tidak memadam rekod yang telah disimpan**.
-- **Padam:** **belum tersedia** untuk rekod Google Sheets dalam release ini (ditandakan `—`).
+- **Padam:** **belum tersedia** untuk rekod Google Sheets dalam release ini.
 
-## 5. Mod peranti dan pemasangan PWA
-- Aplikasi menyediakan mod **Rekod Peranti** (`localStorage`); rekod mod ini berasingan daripada Google Sheets dan boleh hilang jika data pelayar dibersihkan atau peranti ditukar.
+## 5. Tanpa internet dan pemasangan PWA
+- Tanpa internet, kalkulator boleh dibuka selepas aplikasi pernah dibuka semasa ada talian, tetapi **rekod tidak boleh disimpan**. Catat bacaan dalam buku, kemudian masukkan ke sistem apabila ada talian.
 - Android: Chrome → **Install app / Add to Home screen**. iPhone: Safari → **Share → Add to Home Screen**.
-- Cache PWA boleh memuatkan shell aplikasi secara offline selepas lawatan online; **login baru dan operasi Google Sheets memerlukan internet**, dan data mod peranti tidak disegerakkan automatik.
-- Jika masih nampak butang Simpan berwarna kelabu selepas release terkini, buat **Ctrl + Shift + R** pada komputer untuk memuat semula fail aplikasi.
+- **Log masuk, sejarah, simpan dan eksport CSV memerlukan internet.**
+- Jika masih nampak butang Simpan berwarna kelabu selepas release terkini, tutup dan buka semula aplikasi dua kali, atau tekan **Ctrl + Shift + R** pada komputer.
 
 ## 6. Perhatian keselamatan dan saintifik
 - Gunakan peranti dan akaun yang dibenarkan, kemudian **Log Keluar** pada peranti berkongsi.

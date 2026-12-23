@@ -9,7 +9,7 @@ Keperluan daripada perbincangan WhatsApp bersama Dr Farrah Alias pada 10 April 2
 - Google OAuth / Google Identity Services untuk akaun DVS `@dvs.gov.my`, dengan token identiti disahkan di Cloudflare Worker.
 - Cloudflare Worker production → Google Sheets API → **satu** spreadsheet utama, tab `Rekod GSI`.
 - Simpan pemeriksaan sebenar, baca semula sejarah cloud, eksport CSV dan cetak/PDF.
-- Mod rekod peranti melalui `localStorage` dan PWA dengan cache shell aplikasi.
+- PWA dengan cache shell aplikasi; kalkulator sahaja boleh digunakan tanpa internet.
 - Pemadaman cloud **dikunci**, tidak tersedia untuk pengguna pada release ini.
 
 ## Bukti pencapaian

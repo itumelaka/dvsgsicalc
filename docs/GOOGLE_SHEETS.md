@@ -14,7 +14,7 @@
 2. Worker `dvs-gsi-api` mengesahkan tandatangan token, issuer, audience, hosted domain dan e-mel pengguna.
 3. Worker mengakses Google Sheets API melalui token Service Account `dvs-gsi-sheets@dvs-gsi-calculator.iam.gserviceaccount.com` yang disimpan sebagai Cloudflare **Secret** (JSON private key tidak berada dalam frontend/repo).
 4. GET `/api/records` membaca rekod yang dibenarkan; POST `/api/records` memvalidasi input dan menyimpan. Worker menggunakan ID rekod UUID untuk mengekalkan idempotensi percubaan semula. Kod backend mempunyai laluan pemadaman tetapi **DELETE disekat** dalam deployment production semasa.
-5. Sejarah cloud dan CSV berasaskan senarai rekod yang dibenarkan kepada pengguna; mod peranti menggunakan data setempat yang berasingan.
+5. Sejarah cloud dan CSV berasaskan senarai rekod yang dibenarkan kepada pengguna. Tiada simpanan rekod dalam peranti.
 
 ## Pemulihan akses Google pada 22 November 2026
 Sebelum pembetulan, Google Sheets API memulangkan `403 PERMISSION_DENIED` walaupun API Enabled, Service Account aktif dan perkongsian Editor dipaparkan. Pemilik fail membuang dan **berkongsi semula akses Editor kepada Service Account production yang sama**. Selepas itu GET `/api/records` kembali HTTP 200; operasi simpan sebenar turut menunjukkan kejayaan. Ini urutan pemerhatian yang berjaya, **bukan bukti definitif** mengapa Google menolak akses sebelumnya.

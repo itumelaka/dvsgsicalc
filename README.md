@@ -11,7 +11,7 @@
 - **Pangkalan data tunggal:** Google Sheets sedia ada, tab **Rekod GSI**. Worker menggunakan Google Sheets API dan Service Account production `dvs-gsi-sheets` yang mempunyai akses Editor.
 - **Simpanan:** Butang **Simpan Rekod** menghantar pemeriksaan yang sah ke API; kejayaan dipaparkan selepas respons backend. Sejarah cloud memaparkan rekod yang dibenarkan kepada pengguna.
 - **Pemadaman cloud:** **Belum diaktifkan** pada frontend dan disekat di Worker. Jangan menganggap butang Padam tersedia.
-- **Rekod peranti:** Mod peranti setempat masih wujud; data peranti tidak sama dengan data cloud dan tidak disegerakkan secara automatik.
+- **Satu tempat simpanan:** Semua rekod disimpan ke Google Sheets. Fungsi **Rekod Peranti** telah dibuang pada 23 Disember 2026.
 - **Tanpa Google Apps Script (GAS)** dan tanpa pangkalan data staging GSI.
 
 ## Formula
@@ -28,12 +28,13 @@ Semua berat dalam **gram**. Contoh: (9.2 + 8.8) / 2500 × 100 = **0.72%**.
 2. Masukkan ID ayam, baka, umur (bulan), tarikh, lokasi dan berat badan/testis dalam gram. Nama pegawai akan menggunakan profil Google ketika mod cloud.
 3. Semak pengiraan LIVE dan kategori; tekan **Simpan Rekod** untuk simpan ke Google Sheets. Tunggu mesej pengesahan.
 4. Tekan **Muat Semula Sejarah** untuk membaca semula rekod cloud; **Eksport CSV** untuk rekod yang tersedia dan **Cetak / PDF** untuk laporan.
-5. Untuk mod peranti/offline, baca [manual](docs/USER_MANUAL.md) kerana rekod lokal bukan sandaran rekod Google Sheets.
+5. Tanpa internet, hanya kalkulator boleh digunakan. Catat bacaan dalam buku dan masukkan ke sistem apabila ada talian; rujuk [manual](docs/USER_MANUAL.md).
 
 ## Pencapaian & dokumentasi
 
 - [Checkpoint LIVE — 22 November 2026](docs/CHECKPOINT_2026-11-22.md)
 - [Manual pengguna](docs/USER_MANUAL.md)
+- [Changelog](docs/CHANGELOG.md)
 - [Integrasi Google Sheets dan operasi](docs/GOOGLE_SHEETS.md)
 - [Keselamatan dan status release](docs/SECURITY_RELEASE.md)
 - [Skop projek](docs/PROJECT.md)

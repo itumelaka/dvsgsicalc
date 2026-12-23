@@ -14,7 +14,7 @@
 1. **Ketidakselarasan source/deployment:** Kod sumber Worker dalam PR `feature/cloudflare-gsi-api` belum dijamin mencerminkan perubahan hotfix dan sekatan DELETE pada bundle Cloudflare LIVE. Pengubahsuaian/penerbitan semula tanpa semakan boleh menyebabkan regresi. Ini isu operasi utama untuk dibereskan.
 2. **Credential jangka panjang:** Private key Service Account perlu dikendalikan secara sulit; pertimbangkan rancangan key rotation terkawal dan kebenaran minimum, bukan memutar kunci tanpa rollback.
 3. **Polisi dan peranan:** Semak senarai admin yang dibenarkan dan keperluan perkongsian rasmi; jangan andaikan semua akaun `@dvs.gov.my` mempunyai kelulusan penggunaan organisasi.
-4. **Data setempat:** `localStorage` dan fail CSV eksport boleh mendedahkan data di peranti berkongsi; laporkan kepada pentadbir jika peranti/akaun hilang.
+4. **Data setempat:** Aplikasi tidak lagi menyimpan rekod dalam pelayar (sejak 23 Disember 2026). Rekod peranti lama, jika ada, tidak dipadam secara automatik. Fail CSV eksport masih boleh mendedahkan data di peranti berkongsi; laporkan kepada pentadbir jika peranti/akaun hilang.
 5. **Kesahihan saintifik:** Julat rujukan sementara bukan ambang klinikal disahkan; semakan pakar dan SOP masih perlu.
 6. **PWA/cache:** Selepas kemas kini, semak versi aplikasi pada peranti; browser/cache lama mungkin menampilkan butang terkunci.
 7. **Ujian/ketahanan:** Bukti LIVE merangkumi bacaan dan **satu** simpanan berjaya, bukan bukti ujian peranan pelbagai pengguna, restore, idempotensi produksi, beban atau integrasi keselamatan lengkap.

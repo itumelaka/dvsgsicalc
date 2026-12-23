@@ -1,9 +1,7 @@
-import { category, formatGsi, measures, recordsCsv } from './record.mjs';
+import { category, formatGsi, measures } from './record.mjs';
 
 const $ = id => document.getElementById(id);
 const fields = ['id', 'breed', 'age', 'date', 'officer', 'location', 'body', 'left', 'right'];
-const storage = 'dvs_gsi_clay_v1';
-const cloudReadOnly = false; // Authorized production record saves; deletion remains disabled.
 const apiRoot = $('cloudAccess').dataset.apiUrl.trim().replace(/\/+$/, '');
 const errors = {
   api_unconfigured: 'API GSI belum dikonfigurasi.',
@@ -26,14 +24,6 @@ const errors = {
   writes_disabled: 'Akses Google Sheets dalam mod baca sahaja. Simpan atau padam belum diaktifkan.',
 };
 
-let localRecords = [];
-try {
-  const stored = JSON.parse(localStorage.getItem(storage) || '[]');
-  if (Array.isArray(stored)) localRecords = stored.filter(record => record && typeof record === 'object');
-} catch {
-  // Recalculation is available even when browser storage is unavailable.
-}
-let useCloud = Boolean(apiRoot);
 let liveRecords = null;
 let session = null;
 let pendingSave = null;
@@ -42,7 +32,6 @@ let loginLoading = false;
 let googleInitialized = false;
 let loginUnavailable = '';
 let expiryTimer;
-let localOfficer = '';
 
 function today() {
   const date = new Date();
@@ -86,84 +75,49 @@ function formRecord() {
   return Object.fromEntries(fields.map(field => [field, $(field).value.trim()]));
 }
 
-function persist(next) {
-  try {
-    localStorage.setItem(storage, JSON.stringify(next));
-    localRecords = next;
-    return true;
-  } catch {
-    notify('Gagal menyimpan pada peranti. Semak ruang storan atau mod pelayar.', true);
-    return false;
-  }
-}
-
 function setOfficerField() {
-  $('officer').readOnly = useCloud;
-  $('officer').value = useCloud ? session?.name ?? '' : localOfficer;
+  $('officer').value = session?.name ?? '';
 }
 
 function render() {
   const signedIn = Boolean(session);
   const connected = Boolean(session && navigator.onLine);
   // Sign-in needs a connection, so offline only the calculator opens; history and saving stay behind sign-in.
-  $('calculatorArea').hidden = Boolean(apiRoot) && !signedIn && navigator.onLine;
-  $('historySection').hidden = Boolean(apiRoot) && !signedIn;
-  const isCloudDisabled = useCloud && (busy || !connected);
-  $('cloudAccess').hidden = !apiRoot;
-  $('toggleMode').textContent = useCloud ? 'Rekod Peranti' : 'Rekod Google Sheets';
-  $('toggleMode').disabled = busy;
-  $('toggleMode').hidden = Boolean(apiRoot) && !signedIn;
+  $('calculatorArea').hidden = !signedIn && navigator.onLine;
+  $('historySection').hidden = !signedIn;
+  const isDisabled = busy || !connected;
   $('googleButton').hidden = Boolean(session) || !navigator.onLine;
-  $('retryLogin').hidden = Boolean(session) || !useCloud || !loginUnavailable || !navigator.onLine;
+  $('retryLogin').hidden = Boolean(session) || !loginUnavailable || !navigator.onLine;
   $('retryLogin').disabled = loginLoading;
   $('logout').hidden = !session;
   $('logout').disabled = busy;
-  $('save').disabled = busy || isCloudDisabled || (useCloud && cloudReadOnly);
+  $('save').disabled = isDisabled;
   $('reset').disabled = busy;
-  $('csv').disabled = busy || isCloudDisabled;
-  $('refresh').hidden = !useCloud;
-  $('refresh').disabled = isCloudDisabled;
+  $('csv').disabled = isDisabled;
+  $('refresh').disabled = isDisabled;
   $('accountStatus').textContent = session
     ? session.email + (navigator.onLine ? '' : ' · Luar talian')
     : navigator.onLine ? loginUnavailable || 'Log masuk dengan akaun @dvs.gov.my untuk rekod Google Sheets.'
       : 'Luar talian. Kalkulator boleh digunakan. Untuk simpan, sambung internet dan log masuk; jangan tutup halaman ini supaya bacaan kekal.';
-  $('historyNote').textContent = useCloud
-    ? 'Sejarah Google Sheets. Rekod dipadam dikeluarkan daripada sejarah dan eksport.'
-    : 'Rekod disimpan dalam pelayar peranti ini. Eksport CSV secara berkala.';
-
-  const list = useCloud ? liveRecords ?? [] : localRecords;
+  const list = liveRecords ?? [];
   const rows = $('rows');
   rows.replaceChildren();
   $('count').textContent = list.length + ' rekod';
   if (!list.length) {
     const cell = rows.insertRow().insertCell();
-    cell.colSpan = 8;
-    cell.textContent = !useCloud || liveRecords ? 'Belum ada rekod disimpan.'
+    cell.colSpan = 7;
+    cell.textContent = liveRecords ? 'Belum ada rekod disimpan.'
       : session ? 'Sejarah belum dimuatkan.' : 'Log masuk untuk membaca sejarah.';
     return;
   }
-  list.forEach((record, index) => {
+  for (const record of list) {
     const row = rows.insertRow();
     const weights = measures(record.body, record.left, record.right);
     const gsi = String(record.gsi ?? '').replace(/%$/, '');
     const values = [record.date, record.id, record.breed, record.body,
       record.total || weights?.total.toFixed(2), gsi ? gsi + '%' : '', record.officer];
     for (const value of values) row.insertCell().textContent = value === '' || value == null ? '—' : value;
-
-    const cell = row.insertCell();
-    if (useCloud) {
-      cell.textContent = '—';
-      return;
-    }
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Padam';
-    button.setAttribute('aria-label', 'Padam rekod ' + (record.id || String(index + 1)));
-    button.className = 'btn red delete-record';
-    button.disabled = busy || isCloudDisabled;
-    button.addEventListener('click', () => removeRecord(record, index));
-    cell.append(button);
-  });
+  }
 }
 
 async function api(path, { token = session?.token, method = 'GET', body } = {}) {
@@ -221,7 +175,7 @@ async function refreshRecords() {
 }
 
 async function signIn({ credential }) {
-  if (!credential || !useCloud) return;
+  if (!credential) return;
   await run(async () => {
     const response = await api('/api/me', { token: credential });
     session = { ...await response.json(), token: credential };
@@ -237,7 +191,7 @@ async function signIn({ credential }) {
 }
 
 async function prepareLogin() {
-  if (!apiRoot || !useCloud || loginLoading || googleInitialized || !navigator.onLine) return;
+  if (!apiRoot || loginLoading || googleInitialized || !navigator.onLine) return;
   loginLoading = true;
   loginUnavailable = '';
   render();
@@ -273,28 +227,13 @@ function resetForm() {
   for (const field of fields) $(field).value = '';
   $('date').value = today();
   pendingSave = null;
-  if (!useCloud) localOfficer = '';
   setOfficerField();
   calculate();
 }
 
 async function saveRecord() {
-  if (useCloud && cloudReadOnly) {
-    notify('Mod Google Sheets hanya untuk login dan bacaan. Simpan LIVE belum diaktifkan.', true);
-    return;
-  }
   const record = formRecord();
   if (!record) return;
-  if (!useCloud) {
-    const weights = measures(record.body, record.left, record.right);
-    const local = { ...record, total: weights.total.toFixed(2), gsi: formatGsi(weights.gsi),
-      category: category(weights.gsi), savedAt: new Date().toISOString() };
-    if (persist([local, ...localRecords])) {
-      render();
-      notify('Rekod ' + record.id + ' berjaya disimpan pada peranti ini.');
-    }
-    return;
-  }
   const active = session;
   if (!active) return;
   const fingerprint = JSON.stringify([active.email, record]);
@@ -313,32 +252,11 @@ async function saveRecord() {
   });
 }
 
-function removeRecord(record, index) {
-  const source = useCloud ? 'sejarah Google Sheets' : 'peranti ini';
-  if (!confirm('Padam rekod ' + (record.id || 'ini') + ' daripada ' + source + '?')) return;
-  if (useCloud) {
-    notify('Padam Google Sheets belum diaktifkan.', true);
-    return;
-  }
-  if (useCloud) {
-    const active = session;
-    run(async () => {
-      await api('/api/records/' + encodeURIComponent(record.recordKey), { method: 'DELETE' });
-      if (session !== active) return;
-      liveRecords = liveRecords.filter(item => item.recordKey !== record.recordKey);
-      notify('Rekod dipadam daripada sejarah Google Sheets.');
-    });
-  } else if (persist(localRecords.filter((_, current) => current !== index))) {
-    render();
-    notify('Rekod berjaya dipadam daripada peranti ini.');
-  }
-}
-
-function downloadCsv(blob, source) {
+function downloadCsv(blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'GSI_Rekod_' + source + '_' + today() + '.csv';
+  link.download = 'GSI_Rekod_' + today() + '.csv';
   document.body.append(link);
   link.click();
   link.remove();
@@ -346,27 +264,14 @@ function downloadCsv(blob, source) {
 }
 
 function exportCsv() {
-  if (useCloud) {
-    const active = session;
-    run(async () => {
-      const response = await api('/api/records.csv');
-      const csv = await response.blob();
-      if (session !== active) return;
-      downloadCsv(csv, 'Sheets');
-      notify('Eksport CSV Google Sheets dimulakan. Semak folder Downloads.');
-    });
-    return;
-  }
-  if (!localRecords.length) {
-    notify('Tiada rekod peranti untuk dieksport.', true);
-    return;
-  }
-  try {
-    downloadCsv(new Blob([recordsCsv(localRecords)], { type: 'text/csv;charset=utf-8' }), 'Peranti');
-    notify('Eksport CSV peranti dimulakan. Semak folder Downloads.');
-  } catch {
-    notify('Gagal eksport CSV pada peranti ini.', true);
-  }
+  const active = session;
+  run(async () => {
+    const response = await api('/api/records.csv');
+    const csv = await response.blob();
+    if (session !== active) return;
+    downloadCsv(csv);
+    notify('Eksport CSV dimulakan. Semak folder Downloads.');
+  });
 }
 
 function printReport() {
@@ -408,20 +313,11 @@ $('print').addEventListener('click', printReport);
 $('csv').addEventListener('click', exportCsv);
 $('retryLogin').addEventListener('click', prepareLogin);
 $('logout').addEventListener('click', () => {
-  if (apiRoot) useCloud = true;
   clearSession();
   pendingSave = null;
-  if (useCloud) resetForm();
+  resetForm();
   render();
   notify('Anda telah log keluar.');
-});
-$('toggleMode').addEventListener('click', () => {
-  if (!useCloud) localOfficer = $('officer').value;
-  useCloud = !useCloud;
-  setOfficerField();
-  render();
-  notify('');
-  if (useCloud) prepareLogin();
 });
 $('refresh').addEventListener('click', () => run(async () => {
   await refreshRecords();
@@ -433,11 +329,7 @@ window.addEventListener('online', () => {
   prepareLogin();
 });
 
-if (useCloud) resetForm();
-else {
-  $('date').value = today();
-  calculate();
-}
+resetForm();
 render();
 prepareLogin();
 if ('serviceWorker' in navigator) {
