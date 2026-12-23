@@ -1,5 +1,13 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v10)
+- **Mula lawatan:** selepas log masuk, taip nama ladang dan tekan **Teruskan Ambil Data**. Semua rekod menggunakan ladang itu sehingga **Tukar Ladang**.
+- Cadangan nama ladang daripada rekod sedia ada. Perbezaan huruf besar/kecil dan ruang dianggap ladang yang sama; singkatan berbeza masih dikira ladang lain.
+- Sejarah boleh ditapis ikut ladang dan tarikh, dengan ringkasan bilangan ayam, purata GSI dan julat.
+- Eksport CSV dan **Cetak Laporan** mengikut tapisan. Butang CSV dipindahkan ke bahagian Sejarah.
+- API dan struktur Google Sheets tidak berubah: semua ladang kekal dalam satu tab.
+- Versi cache: `dvs-gsi-clay-v10`.
+
 ## 23 Disember 2026 (v9)
 - Label "Prototaip" dan "Clay Edition" dibuang daripada aplikasi; nota julat rujukan sementara dikekalkan.
 - **Simpan & Ayam Seterusnya:** simpan, kemudian kosongkan ID, umur dan berat; baka, tarikh dan lokasi dikekalkan.

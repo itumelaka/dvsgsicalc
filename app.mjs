@@ -1,4 +1,5 @@
-import { category, formatGsi, measures } from './record.mjs';
+import { farmKey, farmNames, farmSummary, filterRecords, matchFarm } from './farms.mjs';
+import { category, formatGsi, measures, recordsCsv } from './record.mjs';
 import { measure, signalLevel } from './signal.mjs';
 
 const $ = id => document.getElementById(id);
@@ -27,6 +28,7 @@ const errors = {
 
 let liveRecords = null;
 let session = null;
+let visit = ''; // Farm being recorded; chosen after sign-in, cleared on logout.
 let pendingSave = null;
 let busy = false;
 let loginLoading = false;
@@ -45,6 +47,11 @@ function today() {
 function notify(message, fail = false) {
   $('notice').textContent = message;
   $('notice').className = fail ? 'notice fail' : 'notice';
+}
+
+function notifyHistory(message, fail = false) {
+  $('historyNotice').textContent = message;
+  $('historyNotice').className = fail ? 'notice fail' : 'notice';
 }
 
 function calculate() {
@@ -115,13 +122,80 @@ async function checkSignal() {
   signalTimer = setTimeout(checkSignal, 20000);
 }
 
+function shownRecords() {
+  return filterRecords(liveRecords ?? [], {
+    farm: $('farmFilter').value, from: $('fromDate').value, to: $('toDate').value,
+  });
+}
+
+function fillSummary(body, list, clickable = false) {
+  body.replaceChildren();
+  for (const item of farmSummary(list)) {
+    const row = body.insertRow();
+    const name = row.insertCell();
+    if (clickable) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'farm-link';
+      button.textContent = item.farm;
+      button.addEventListener('click', () => {
+        $('farmFilter').value = item.farm;
+        render();
+      });
+      name.append(button);
+    } else name.textContent = item.farm;
+    for (const value of [item.count, item.average == null ? '—' : item.average.toFixed(2) + '%',
+      item.below, item.within, item.above]) row.insertCell().textContent = value;
+  }
+}
+
+function startVisit() {
+  const farm = matchFarm($('visitFarm').value, liveRecords ?? []);
+  $('visitError').textContent = farm ? '' : 'Taip nama ladang dahulu.';
+  if (!farm) {
+    $('visitFarm').focus();
+    return;
+  }
+  visit = farm;
+  $('location').value = farm;
+  if (!farmNames(liveRecords ?? []).includes(farm)) $('farmFilter').append(new Option(farm, farm));
+  $('farmFilter').value = farm;
+  notify('');
+  render();
+  $('id').focus();
+}
+
+function changeVisit() {
+  if (['id', 'body', 'left', 'right'].some(field => $(field).value.trim()) && !pendingSaved() &&
+      !confirm('Bacaan dalam borang belum disimpan. Teruskan tukar ladang? Bacaan akan dikosongkan.')) return;
+  visit = '';
+  resetForm();
+  $('visitFarm').value = '';
+  $('farmFilter').value = '';
+  notify('');
+  render();
+  $('visitFarm').focus();
+}
+
+// True when the form still shows the record that was just saved.
+function pendingSaved() {
+  return Boolean(pendingSave?.saved && session && pendingSave.fingerprint ===
+    JSON.stringify([session.email, Object.fromEntries(fields.map(field => [field, $(field).value.trim()]))]));
+}
+
 function render() {
   const signedIn = Boolean(session);
   const connected = Boolean(session && navigator.onLine);
   // A phone can report a network while nothing gets through, so the measured result counts too.
   const online = navigator.onLine && serverReachable;
   // Sign-in needs a connection, so offline only the calculator opens; history and saving stay behind sign-in.
-  $('calculatorArea').hidden = !signedIn && online;
+  $('calculatorArea').hidden = signedIn ? !visit : online;
+  $('visitCard').hidden = !signedIn || Boolean(visit);
+  $('visitBar').hidden = !signedIn || !visit;
+  $('visitName').textContent = visit;
+  $('location').readOnly = signedIn && Boolean(visit);
+  $('startVisit').disabled = busy;
+  $('changeVisit').disabled = busy;
   $('historySection').hidden = !signedIn;
   const isDisabled = busy || !connected;
   $('googleButton').hidden = Boolean(session) || !navigator.onLine;
@@ -133,20 +207,29 @@ function render() {
   $('saveNext').disabled = isDisabled;
   $('cloudAccess').classList.toggle('signed', signedIn);
   $('reset').disabled = busy;
-  $('csv').disabled = isDisabled;
   $('refresh').disabled = isDisabled;
   $('accountStatus').textContent = session
     ? session.email + (online ? '' : ' · Luar talian')
     : online ? loginUnavailable || 'Log masuk dengan akaun @dvs.gov.my untuk rekod Google Sheets.'
       : 'Luar talian. Kalkulator boleh digunakan. Untuk simpan, sambung internet dan log masuk; jangan tutup halaman ini supaya bacaan kekal.';
-  const list = liveRecords ?? [];
+  const names = farmNames(liveRecords ?? []);
+  $('farmList').replaceChildren(...names.map(name => new Option('', name)));
+  const chosen = $('farmFilter').value;
+  if (chosen && !names.some(name => farmKey(name) === farmKey(chosen))) names.push(chosen);
+  $('farmFilter').replaceChildren(new Option('Semua ladang', ''), ...names.map(name => new Option(name, name)));
+  $('farmFilter').value = names.find(name => farmKey(name) === farmKey(chosen)) ?? '';
+  const list = shownRecords();
+  $('csv').disabled = isDisabled || !list.length;
+  $('printFarm').disabled = !list.length;
+  fillSummary($('summaryRows'), list, true);
+  $('summary').hidden = !list.length;
   const rows = $('rows');
   rows.replaceChildren();
   $('count').textContent = list.length + ' rekod';
   if (!list.length) {
     const cell = rows.insertRow().insertCell();
-    cell.colSpan = 7;
-    cell.textContent = liveRecords ? 'Belum ada rekod disimpan.'
+    cell.colSpan = 8;
+    cell.textContent = liveRecords?.length ? 'Tiada rekod untuk pilihan ini.' : liveRecords ? 'Belum ada rekod disimpan.'
       : session ? 'Sejarah belum dimuatkan.' : 'Log masuk untuk membaca sejarah.';
     return;
   }
@@ -154,7 +237,7 @@ function render() {
     const row = rows.insertRow();
     const weights = measures(record.body, record.left, record.right);
     const gsi = String(record.gsi ?? '').replace(/%$/, '');
-    const values = [record.date, record.id, record.breed, record.body,
+    const values = [record.date, record.location, record.id, record.breed, record.body,
       record.total || weights?.total.toFixed(2), gsi ? gsi + '%' : '', record.officer];
     for (const value of values) row.insertCell().textContent = value === '' || value == null ? '—' : value;
   }
@@ -226,6 +309,7 @@ async function signIn({ credential }) {
     }, Math.max(0, session.expiresAt - Date.now()));
     setOfficerField();
     await refreshRecords();
+    if (!visit) $('visitFarm').value = $('location').value;
     notify('Log masuk berjaya.');
   });
 }
@@ -266,6 +350,7 @@ async function prepareLogin() {
 function resetForm() {
   for (const field of fields) $(field).value = '';
   $('date').value = today();
+  $('location').value = visit;
   pendingSave = null;
   setOfficerField();
   calculate();
@@ -288,6 +373,7 @@ async function saveRecord(next = false) {
     const { record: saved } = await response.json();
     if (session !== active) return;
     liveRecords = [saved, ...(liveRecords ?? []).filter(item => item.recordKey !== saved.recordKey)];
+    if (pendingSave) pendingSave.saved = true;
     if (next) {
       for (const field of ['id', 'age', 'body', 'left', 'right']) $(field).value = '';
       pendingSave = null;
@@ -298,26 +384,40 @@ async function saveRecord(next = false) {
   });
 }
 
-function downloadCsv(blob) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'GSI_Rekod_' + today() + '.csv';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-}
-
 function exportCsv() {
   const active = session;
   run(async () => {
-    const response = await api('/api/records.csv');
-    const csv = await response.blob();
+    await refreshRecords();
     if (session !== active) return;
-    downloadCsv(csv);
-    notify('Eksport CSV dimulakan. Semak folder Downloads.');
+    const list = shownRecords();
+    if (!list.length) {
+      notifyHistory('Tiada rekod untuk dieksport.', true);
+      return;
+    }
+    const farm = $('farmFilter').value.replace(/[^\p{L}\p{N}]+/gu, '_').slice(0, 60);
+    const url = URL.createObjectURL(new Blob([recordsCsv(list)], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'GSI_' + (farm || 'Semua_Ladang') + '_' + today() + '.csv';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    notifyHistory(list.length + ' rekod dieksport. Semak folder Downloads.');
   });
+}
+
+function printFarmReport() {
+  const list = shownRecords();
+  if (!list.length) return;
+  const [from, to] = [$('fromDate').value, $('toDate').value];
+  $('reportTitle').textContent = 'Laporan GSI — ' + ($('farmFilter').value || 'Semua ladang');
+  $('reportPeriod').textContent = (from || to ? 'Tarikh: ' + (from || 'awal') + ' hingga ' + (to || 'terkini') + ' · ' : '') +
+    list.length + ' rekod · Dicetak ' + today();
+  fillSummary($('reportSummary'), list);
+  $('reportRows').replaceChildren(...[...$('rows').rows].map(row => row.cloneNode(true)));
+  document.body.classList.add('print-farm');
+  window.print();
 }
 
 function printReport() {
@@ -359,7 +459,21 @@ $('reset').addEventListener('click', () => {
 $('print').addEventListener('click', printReport);
 $('csv').addEventListener('click', exportCsv);
 $('retryLogin').addEventListener('click', prepareLogin);
+$('startVisit').addEventListener('click', startVisit);
+$('visitFarm').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing) startVisit();
+});
+$('changeVisit').addEventListener('click', changeVisit);
+for (const id of ['farmFilter', 'fromDate', 'toDate']) $(id).addEventListener('change', () => {
+  notifyHistory('');
+  render();
+});
+$('printFarm').addEventListener('click', printFarmReport);
+window.addEventListener('afterprint', () => document.body.classList.remove('print-farm'));
 $('logout').addEventListener('click', () => {
+  visit = '';
+  for (const id of ['visitFarm', 'farmFilter', 'fromDate', 'toDate']) $(id).value = '';
+  notifyHistory('');
   clearSession();
   pendingSave = null;
   resetForm();
@@ -368,7 +482,7 @@ $('logout').addEventListener('click', () => {
 });
 $('refresh').addEventListener('click', () => run(async () => {
   await refreshRecords();
-  notify('Sejarah Google Sheets dikemas kini.');
+  notifyHistory('Sejarah Google Sheets dikemas kini.');
 }));
 window.addEventListener('offline', () => {
   render();

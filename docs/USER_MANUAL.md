@@ -13,7 +13,9 @@
 **Bar sambungan** di atas halaman menunjukkan masa tindak balas sebenar pelayan GSI: hijau (Laju/Baik), oren (Perlahan), merah (Lemah) atau Tiada sambungan. Bacaan dikemas kini setiap 20 saat dan mungkin berbeza daripada bar isyarat telefon.
 
 ## 2. Isi maklumat pemeriksaan
-1. Masukkan **ID Ayam**, **Baka**, **Umur (bulan)**, **Tarikh Pemeriksaan** dan **Lokasi / Ladang**.
+Taip **nama ladang** dan tekan **Teruskan Ambil Data**. Pilih nama yang dicadangkan jika ladang pernah direkod. Untuk ke ladang lain, tekan **Tukar Ladang**.
+
+1. Masukkan **ID Ayam**, **Baka**, **Umur (bulan)** dan **Tarikh Pemeriksaan**.
 2. Masukkan **Berat Badan Ayam (g)**, **Testis Kiri (g)** dan **Testis Kanan (g)**. Gunakan gram untuk ketiga-tiga ukuran.
 3. Sistem memaparkan **Jumlah Berat Testis**, **GSI (%)** dan kategori julat secara LIVE.
 4. Jika **DATA TIDAK SAH** muncul, semak medan kosong, berat badan sifar/negatif, ukuran bukan angka atau jumlah testis yang melebihi berat badan.
@@ -33,7 +35,9 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 ## 4. Sejarah, CSV, PDF dan Reset
 - **Sejarah Pemeriksaan:** memaparkan rekod cloud yang dibenarkan kepada akaun semasa; bukan semestinya semua baris spreadsheet.
 - **Muat Semula Sejarah:** baca data semasa dari Google Sheets.
-- **Eksport CSV:** muat turun senarai rekod yang tersedia untuk pengguna; lindungi fail eksport kerana boleh mengandungi nama pegawai dan lokasi.
+- **Tapisan dan ringkasan:** pilih ladang dan julat tarikh; purata GSI dan bilangan ayam dikira daripada rekod yang dipaparkan.
+- **Cetak Laporan:** cetak ringkasan dan senarai mengikut tapisan.
+- **Eksport CSV:** muat turun rekod mengikut tapisan; lindungi fail eksport kerana boleh mengandungi nama pegawai dan lokasi.
 - **Cetak / PDF:** buka fungsi cetak/pengesahan pelayar.
 - **Reset:** kosongkan borang untuk pemeriksaan seterusnya; **tidak memadam rekod yang telah disimpan**.
 - **Padam:** **belum tersedia** untuk rekod Google Sheets dalam release ini.
