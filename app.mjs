@@ -84,7 +84,7 @@ function formRecord() {
   }
   const empty = fields.find(field => !$(field).value.trim());
   if (empty) {
-    notify('Lengkapkan ID ayam, baka, umur, tarikh dan pegawai sebelum menyimpan.', true);
+    notify('Lengkapkan ID ayam, baka, umur dan tarikh sebelum menyimpan.', true);
     $(empty).focus();
     return null;
   }
@@ -187,8 +187,8 @@ function startVisit() {
   notify('');
   render();
   window.scrollTo(0, 0);
+  document.activeElement?.blur(); // Put the phone keyboard away before the show.
   reveal(farm);
-  $('id').focus({ preventScroll: true });
 }
 
 async function changeVisit() {
@@ -237,7 +237,7 @@ function render() {
   $('reset').disabled = busy;
   $('refresh').disabled = isDisabled;
   $('accountStatus').textContent = session
-    ? session.email + (online ? '' : ' · Luar talian')
+    ? '👤 ' + session.name + (online ? '' : ' · Luar talian')
     : online ? loginUnavailable || 'Log masuk dengan akaun @dvs.gov.my untuk rekod Google Sheets.'
       : 'Luar talian. Kalkulator boleh digunakan. Untuk simpan, sambung internet dan log masuk; jangan tutup halaman ini supaya bacaan kekal.';
   const names = farmNames(liveRecords ?? []);
@@ -246,6 +246,7 @@ function render() {
   if (chosen && !names.some(name => farmKey(name) === farmKey(chosen))) names.push(chosen);
   $('farmFilter').replaceChildren(new Option('Semua ladang', ''), ...names.map(name => new Option(name, name)));
   $('farmFilter').value = names.find(name => farmKey(name) === farmKey(chosen)) ?? '';
+  $('accountStatus').title = session?.email ?? '';
   const list = shownRecords();
   $('csv').disabled = isDisabled || !list.length;
   $('printFarm').disabled = !list.length;

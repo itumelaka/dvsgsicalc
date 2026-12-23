@@ -6,7 +6,7 @@
 ## 1. Log masuk
 1. Buka laman dalam Chrome, Edge atau Safari semasa internet tersedia.
 2. Pilih log masuk Google dan gunakan akaun DVS `@dvs.gov.my` yang dibenarkan.
-3. Selepas login berjaya, kotak **Ladang mana hari ini?** dipaparkan. Medan **Nama Pegawai** diisi menggunakan profil akaun login.
+3. Selepas login berjaya, kotak **Ladang mana hari ini?** dipaparkan. Nama penuh pegawai daripada akaun login dipaparkan di atas dan disimpan dalam setiap rekod.
 
 **Jika tidak boleh login:** pastikan akaun DVS yang betul dipilih, sambungan internet aktif dan cuba muat semula halaman. Jangan kongsi token/kod akses kepada orang lain.
 

@@ -1,11 +1,11 @@
 .fx{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:#fff;overflow:hidden}
 .stage{position:relative;width:170px;height:210px;perspective:750px;transform-style:preserve-3d}
 .egg3d{position:absolute;inset:0;margin:auto;width:140px;height:182px;transform-style:preserve-3d}
-.shell{position:absolute;inset:0;border-radius:50%/60% 60% 40% 40%;background:radial-gradient(circle at 33% 26%,#fff 0 5%,#ffeed9 17%,#f5c492 48%,#c57f48 80%,#8f5227 100%);box-shadow:inset -12px -16px 26px #7a401a66,inset 8px 10px 18px #ffffff80}
+.shell{will-change:transform;position:absolute;inset:0;border-radius:50%/60% 60% 40% 40%;background:radial-gradient(circle at 33% 26%,#fff 0 5%,#ffeed9 17%,#f5c492 48%,#c57f48 80%,#8f5227 100%);box-shadow:inset -12px -16px 26px #7a401a66,inset 8px 10px 18px #ffffff80}
 .shell.top{clip-path:polygon(0 0,100% 0,100% 52%,88% 43%,75% 55%,62% 43%,50% 56%,38% 43%,25% 55%,12% 43%,0 52%)}
 .shell.bottom{clip-path:polygon(0 52%,12% 43%,25% 55%,38% 43%,50% 56%,62% 43%,75% 55%,88% 43%,100% 52%,100% 100%,0 100%)}
 .shell.back{filter:brightness(.55)}
-.bird{position:absolute;inset:0;display:grid;place-items:center;font-size:118px;line-height:1;opacity:0;filter:drop-shadow(0 16px 14px #0006)}
+.bird{position:absolute;inset:0;display:grid;place-items:center;font-size:118px;line-height:1;opacity:0;will-change:transform}
 
 /* Loading: a heavy egg rocking and bouncing */
 .fx-load{background:#14266be0;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:fx-in .2s}
@@ -17,16 +17,16 @@
 @keyframes breathe{to{opacity:.55}}@keyframes fx-in{from{opacity:0}}
 
 /* Welcome: drop, shake, crack, and the rooster jumps at the viewer */
-.fx-reveal{background:radial-gradient(circle at 50% 42%,#4168d8,#142e79 62%,#0b1a4b);animation:fx-out .35s 2.2s ease-in forwards}
-.fx-reveal .egg3d{animation:drop .5s cubic-bezier(.3,1.4,.5,1) backwards,shake .55s .5s linear}
-.fx-reveal .top{animation:top-off .7s 1.05s cubic-bezier(.15,.7,.4,1) forwards}
-.fx-reveal .bottom{animation:bottom-off .6s 1.3s ease-in forwards}
-.fx-reveal .bird{animation:leap 1s 1.05s cubic-bezier(.2,.9,.3,1) forwards}
-.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fff,#ffe58a 28%,transparent 65%);opacity:0;animation:flash .5s 1.02s ease-out}
-.bits{position:absolute;inset:0;transform-style:preserve-3d}.bits i{position:absolute;left:50%;top:50%;width:13px;height:22px;margin:-11px;border-radius:70% 10% 70% 10%;background:#ffd93b;opacity:0;animation:burst 1.15s 1.05s cubic-bezier(.1,.7,.3,1)}
+.fx-reveal{background:radial-gradient(circle at 50% 42%,#4168d8,#142e79 62%,#0b1a4b);animation:fx-out .4s 4.2s ease-in forwards}
+.fx-reveal .egg3d{animation:drop .7s .4s cubic-bezier(.3,1.4,.5,1) backwards,shake .6s 1.2s linear 2}
+.fx-reveal .top{animation:top-off .9s 2.4s cubic-bezier(.15,.7,.4,1) forwards}
+.fx-reveal .bottom{animation:bottom-off .7s 2.8s ease-in forwards}
+.fx-reveal .bird{animation:leap 1.4s 2.4s cubic-bezier(.2,.9,.3,1) forwards}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fff,#ffe58a 28%,transparent 65%);opacity:0;animation:flash .6s 2.36s ease-out}
+.bits{position:absolute;inset:0;transform-style:preserve-3d}.bits i{position:absolute;left:50%;top:50%;width:13px;height:22px;margin:-11px;border-radius:70% 10% 70% 10%;background:#ffd93b;opacity:0;animation:burst 1.6s 2.4s cubic-bezier(.1,.7,.3,1)}
 .bits i:nth-child(3n){background:#ff5366}.bits i:nth-child(3n+1){background:#fff}
-.fx-reveal p{margin:14px 0 0;font-size:15px;font-weight:700;animation:rise .35s 1.35s backwards}
-.fx-reveal b{max-width:100%;font-size:clamp(28px,8vw,52px);line-height:1.12;overflow-wrap:anywhere;text-shadow:0 2px 0 #b9c8f5,0 5px 0 #0b1a4b,0 14px 22px #0008;animation:slam .5s 1.4s cubic-bezier(.2,1.5,.4,1) backwards}
+.fx-reveal p{margin:14px 0 0;font-size:15px;font-weight:700;animation:rise .4s 2.95s backwards}
+.fx-reveal b{max-width:100%;font-size:clamp(28px,8vw,52px);line-height:1.12;overflow-wrap:anywhere;text-shadow:0 2px 0 #b9c8f5,0 5px 0 #0b1a4b,0 14px 22px #0008;animation:slam .55s 3.05s cubic-bezier(.2,1.5,.4,1) backwards}
 @keyframes drop{from{opacity:0;transform:translateY(-420px) rotateX(200deg) rotateZ(50deg)}}
 @keyframes shake{15%{transform:rotateZ(-9deg) rotateY(-20deg)}30%{transform:rotateZ(10deg) rotateY(22deg)}45%{transform:rotateZ(-14deg) rotateY(-26deg)}60%{transform:rotateZ(15deg) rotateY(28deg)}75%{transform:rotateZ(-18deg) scale(1.07)}90%{transform:rotateZ(18deg) scale(1.12)}}
 @keyframes top-off{to{opacity:0;transform:translate3d(130px,-260px,240px) rotateX(200deg) rotateZ(150deg)}}
@@ -35,7 +35,7 @@
 @keyframes flash{30%{opacity:1}}@keyframes burst{0%{opacity:1;transform:scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate3d(var(--x),calc(var(--y) + 60px),var(--z)) rotate3d(1,1,.4,var(--r))}}
 @keyframes slam{from{opacity:0;transform:perspective(700px) translateZ(420px) rotateX(-35deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}@keyframes fx-out{to{opacity:0;transform:scale(1.12);visibility:hidden}}
-.enter .visit-bar{animation:swing .55s 2.2s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .grid>article{animation:swing .65s 2.28s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .grid>aside{animation:swing .65s 2.4s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .history{animation:swing .65s 2.52s cubic-bezier(.2,.9,.3,1.15) backwards}
+.enter .visit-bar{animation:swing .55s 4.2s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .grid>article{animation:swing .65s 4.28s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .grid>aside{animation:swing .65s 4.4s cubic-bezier(.2,.9,.3,1.15) backwards}.enter .history{animation:swing .65s 4.52s cubic-bezier(.2,.9,.3,1.15) backwards}
 @keyframes swing{from{opacity:0;transform:perspective(1100px) translate3d(0,90px,-260px) rotateX(-48deg)}}
 
 /* Saved: a card flips in, spins its tick and flips away */

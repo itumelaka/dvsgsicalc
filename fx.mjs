@@ -41,14 +41,18 @@ export function reveal(name) {
   };
   $('fxRevealName').textContent = name;
   $('fxReveal').hidden = false;
+  // End with the animation itself: a clock runs ahead on a phone that starts drawing late.
+  $('fxReveal').onanimationend = event => { if (event.animationName === 'fx-out') finish(); };
+  const shown = performance.now();
   $('fxReveal').onclick = () => {
+    if (performance.now() - shown < 900) return; // The second half of a double tap is not a skip.
     finish();
     page.remove('enter');
   };
   void document.body.offsetWidth; // Restart the animation on every visit.
   page.add('enter');
   clearTimeout(revealTimer);
-  revealTimer = setTimeout(finish, 2550);
+  revealTimer = setTimeout(finish, 12000); // Only if the browser never reports the end.
 }
 
 let doneTimer;

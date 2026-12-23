@@ -1,5 +1,11 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v15)
+- Nama penuh pegawai dipaparkan di bahagian atas menggantikan e-mel; medan Nama Pegawai dibuang daripada borang. Nama daripada akaun log masuk tetap disimpan dalam rekod.
+- Animasi telur dipanjangkan kepada lebih kurang 4.5 saat dan tamat apabila animasi benar-benar selesai, bukan mengikut jam, supaya tidak terpotong pada telefon.
+- Papan kekunci telefon ditutup dahulu; ketikan berganda tidak lagi melangkau animasi.
+- Versi cache: `dvs-gsi-clay-v15`.
+
 ## 23 Disember 2026 (v14)
 - Medan Lokasi / Ladang dibuang daripada borang pemeriksaan; nama ladang diambil daripada pilihan lawatan dan tetap disimpan dalam setiap rekod.
 - Versi cache: `dvs-gsi-clay-v14`.
