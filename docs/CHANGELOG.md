@@ -1,5 +1,11 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v12)
+- Selepas log masuk, hanya kotak **Ladang mana hari ini?** dipaparkan. Kalkulator dan sejarah keluar selepas **Teruskan Ambil Data**.
+- Pautan **Lihat sejarah & laporan** membuka rekod lama tanpa memulakan lawatan.
+- Animasi ringkas sebelum kalkulator (lebih kurang 1.5 saat, boleh ditekan untuk langkau, dimatikan jika peranti memilih kurang gerakan).
+- Versi cache: `dvs-gsi-clay-v12`.
+
 ## 23 Disember 2026 (v11)
 - Butang **Cetak** bagi setiap ladang dalam ringkasan; butang bawah memaparkan apa yang akan dicetak (nama ladang atau Semua Ladang).
 - Laporan satu ladang tidak mengulang lajur Ladang; tarikh dan ID tidak lagi terpotong dua baris.

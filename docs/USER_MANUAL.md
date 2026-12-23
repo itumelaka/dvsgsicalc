@@ -6,14 +6,14 @@
 ## 1. Log masuk
 1. Buka laman dalam Chrome, Edge atau Safari semasa internet tersedia.
 2. Pilih log masuk Google dan gunakan akaun DVS `@dvs.gov.my` yang dibenarkan.
-3. Selepas login berjaya, borang kalkulator dan sejarah pemeriksaan dipaparkan. Medan **Nama Pegawai** diisi menggunakan profil akaun login.
+3. Selepas login berjaya, kotak **Ladang mana hari ini?** dipaparkan. Medan **Nama Pegawai** diisi menggunakan profil akaun login.
 
 **Jika tidak boleh login:** pastikan akaun DVS yang betul dipilih, sambungan internet aktif dan cuba muat semula halaman. Jangan kongsi token/kod akses kepada orang lain.
 
 **Bar sambungan** di atas halaman menunjukkan masa tindak balas sebenar pelayan GSI: hijau (Laju/Baik), oren (Perlahan), merah (Lemah) atau Tiada sambungan. Bacaan dikemas kini setiap 20 saat dan mungkin berbeza daripada bar isyarat telefon.
 
 ## 2. Isi maklumat pemeriksaan
-Taip **nama ladang** dan tekan **Teruskan Ambil Data**. Pilih nama yang dicadangkan jika ladang pernah direkod. Untuk ke ladang lain, tekan **Tukar Ladang**.
+Taip **nama ladang** dan tekan **Teruskan Ambil Data**. Pilih nama yang dicadangkan jika ladang pernah direkod. Untuk ke ladang lain, tekan **Tukar Ladang**. Untuk melihat atau mencetak rekod lama sahaja, tekan **Lihat sejarah & laporan**.
 
 1. Masukkan **ID Ayam**, **Baka**, **Umur (bulan)** dan **Tarikh Pemeriksaan**.
 2. Masukkan **Berat Badan Ayam (g)**, **Testis Kiri (g)** dan **Testis Kanan (g)**. Gunakan gram untuk ketiga-tiga ukuran.

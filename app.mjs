@@ -28,6 +28,8 @@ const errors = {
 
 let liveRecords = null;
 let session = null;
+let browsing = false; // History opened from the start screen, without starting a visit.
+let revealTimer;
 let visit = ''; // Farm being recorded; chosen after sign-in, cleared on logout.
 let pendingSave = null;
 let busy = false;
@@ -169,6 +171,26 @@ function fillSummary(body, list, clickable = false) {
   }
 }
 
+// A short welcome between choosing the farm and the calculator; a tap skips it.
+function reveal(farm) {
+  const finish = () => {
+    clearTimeout(revealTimer);
+    $('reveal').hidden = true;
+  };
+  document.body.classList.remove('enter');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('revealName').textContent = farm;
+  $('reveal').hidden = false;
+  $('reveal').onclick = () => {
+    finish();
+    document.body.classList.remove('enter');
+  };
+  void document.body.offsetWidth; // Restart the animation on every visit.
+  document.body.classList.add('enter');
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(finish, 1500);
+}
+
 function startVisit() {
   const farm = matchFarm($('visitFarm').value, liveRecords ?? []);
   $('visitError').textContent = farm ? '' : 'Taip nama ladang dahulu.';
@@ -177,18 +199,22 @@ function startVisit() {
     return;
   }
   visit = farm;
+  browsing = false;
   $('location').value = farm;
   if (!farmNames(liveRecords ?? []).includes(farm)) $('farmFilter').append(new Option(farm, farm));
   $('farmFilter').value = farm;
   notify('');
   render();
-  $('id').focus();
+  window.scrollTo(0, 0);
+  reveal(farm);
+  $('id').focus({ preventScroll: true });
 }
 
 function changeVisit() {
   if (['id', 'body', 'left', 'right'].some(field => $(field).value.trim()) && !pendingSaved() &&
       !confirm('Bacaan dalam borang belum disimpan. Teruskan tukar ladang? Bacaan akan dikosongkan.')) return;
   visit = '';
+  browsing = false;
   resetForm();
   $('visitFarm').value = '';
   $('farmFilter').value = '';
@@ -216,7 +242,8 @@ function render() {
   $('location').readOnly = signedIn && Boolean(visit);
   $('startVisit').disabled = busy;
   $('changeVisit').disabled = busy;
-  $('historySection').hidden = !signedIn;
+  $('historySection').hidden = !signedIn || (!visit && !browsing);
+  $('browse').textContent = browsing ? 'Tutup sejarah' : 'Lihat sejarah & laporan';
   const isDisabled = busy || !connected;
   $('googleButton').hidden = Boolean(session) || !navigator.onLine;
   $('retryLogin').hidden = Boolean(session) || !loginUnavailable || !navigator.onLine;
@@ -480,6 +507,10 @@ $('visitFarm').addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.isComposing) startVisit();
 });
 $('changeVisit').addEventListener('click', changeVisit);
+$('browse').addEventListener('click', () => {
+  browsing = !browsing;
+  render();
+});
 for (const id of ['farmFilter', 'fromDate', 'toDate']) $(id).addEventListener('change', () => {
   notifyHistory('');
   render();
@@ -488,6 +519,7 @@ $('printFarm').addEventListener('click', () => printFarmReport());
 window.addEventListener('afterprint', () => document.body.classList.remove('print-farm'));
 $('logout').addEventListener('click', () => {
   visit = '';
+  browsing = false;
   for (const id of ['visitFarm', 'farmFilter', 'fromDate', 'toDate']) $(id).value = '';
   notifyHistory('');
   clearSession();
