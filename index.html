@@ -4,6 +4,12 @@
 [hidden]{display:none!important}
 .cloud-access{margin:0 0 25px;padding:17px 24px}
 .cloud-access h2{margin:0 0 6px}
+.access-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.signal{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:#f6f8ff;box-shadow:inset 3px 3px 6px #d2dbf0,inset -2px -2px 5px #fff;font-size:12px;font-weight:800;white-space:nowrap;--on:#8a96b5}
+.bars{display:flex;align-items:flex-end;gap:3px;height:18px}.bars i{width:5px;border-radius:2px;background:#cfd8ec;transition:background .3s}
+.bars i:nth-child(1){height:6px}.bars i:nth-child(2){height:10px}.bars i:nth-child(3){height:14px}.bars i:nth-child(4){height:18px}
+.signal[data-bars="0"]{color:#bb1744}.signal[data-bars="1"]{--on:#d90036}.signal[data-bars="2"]{--on:#e08a00}.signal[data-bars="3"],.signal[data-bars="4"]{--on:#1a9464}
+.signal[data-bars="1"] i:nth-child(-n+1),.signal[data-bars="2"] i:nth-child(-n+2),.signal[data-bars="3"] i:nth-child(-n+3),.signal[data-bars="4"] i{background:var(--on)}
 .cloud-access .note{margin:6px 0}
 .cloud-access .buttons{align-items:center}
 #refresh{margin:0 0 12px}
@@ -11,7 +17,8 @@
 @media print{.cloud-access{display:none}}
 </style></head><body><main class="wrap"><header class="hero"><img class="logo" src="./assets/logo-dvs.webp" alt="Logo Jabatan Perkhidmatan Veterinar"><div><div class="eyebrow">JABATAN PERKHIDMATAN VETERINAR • PROTOTAIP</div><h1>GSI Calculator <span style="color:#e00038">3D</span></h1><p>Gonadosomatic Index • Ayam Jantan Baka • Clay Edition</p></div></header>
 <section class="clay cloud-access" id="cloudAccess" data-api-url="https://dvs-gsi-api.itumelaka.workers.dev" aria-labelledby="cloudTitle">
-  <h2 id="cloudTitle">Akses Pegawai DVS</h2>
+  <div class="access-head"><h2 id="cloudTitle">Akses Pegawai DVS</h2>
+  <div class="signal" id="signal" title="Mengukur sambungan ke pelayan GSI"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="signalText">Mengukur…</span></div></div>
   <p class="note" id="accountStatus" role="status"></p>
   <div class="buttons">
     <div id="googleButton"></div>

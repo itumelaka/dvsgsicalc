@@ -1,4 +1,5 @@
 import { category, formatGsi, measures } from './record.mjs';
+import { measure, signalLevel } from './signal.mjs';
 
 const $ = id => document.getElementById(id);
 const fields = ['id', 'breed', 'age', 'date', 'officer', 'location', 'body', 'left', 'right'];
@@ -31,6 +32,9 @@ let busy = false;
 let loginLoading = false;
 let googleInitialized = false;
 let loginUnavailable = '';
+let serverReachable = true;
+let signalTimer;
+let signalRun = 0;
 let expiryTimer;
 
 function today() {
@@ -79,11 +83,37 @@ function setOfficerField() {
   $('officer').value = session?.name ?? '';
 }
 
+function showSignal(ms) {
+  const { bars, label } = signalLevel(ms);
+  const text = ms == null ? label : label + ' · ' + ms + ' ms';
+  $('signal').dataset.bars = bars;
+  $('signal').title = 'Sambungan ke pelayan GSI: ' + text;
+  $('signalText').textContent = text;
+}
+
+async function checkSignal() {
+  clearTimeout(signalTimer);
+  if (!apiRoot || document.hidden) return;
+  const current = ++signalRun;
+  const ms = await measure(apiRoot + '/health');
+  if (current !== signalRun) return;
+  showSignal(ms);
+  const reachable = ms != null;
+  if (reachable !== serverReachable) {
+    serverReachable = reachable;
+    render();
+    if (reachable) prepareLogin();
+  }
+  signalTimer = setTimeout(checkSignal, 20000);
+}
+
 function render() {
   const signedIn = Boolean(session);
   const connected = Boolean(session && navigator.onLine);
+  // A phone can report a network while nothing gets through, so the measured result counts too.
+  const online = navigator.onLine && serverReachable;
   // Sign-in needs a connection, so offline only the calculator opens; history and saving stay behind sign-in.
-  $('calculatorArea').hidden = !signedIn && navigator.onLine;
+  $('calculatorArea').hidden = !signedIn && online;
   $('historySection').hidden = !signedIn;
   const isDisabled = busy || !connected;
   $('googleButton').hidden = Boolean(session) || !navigator.onLine;
@@ -96,8 +126,8 @@ function render() {
   $('csv').disabled = isDisabled;
   $('refresh').disabled = isDisabled;
   $('accountStatus').textContent = session
-    ? session.email + (navigator.onLine ? '' : ' · Luar talian')
-    : navigator.onLine ? loginUnavailable || 'Log masuk dengan akaun @dvs.gov.my untuk rekod Google Sheets.'
+    ? session.email + (online ? '' : ' · Luar talian')
+    : online ? loginUnavailable || 'Log masuk dengan akaun @dvs.gov.my untuk rekod Google Sheets.'
       : 'Luar talian. Kalkulator boleh digunakan. Untuk simpan, sambung internet dan log masuk; jangan tutup halaman ini supaya bacaan kekal.';
   const list = liveRecords ?? [];
   const rows = $('rows');
@@ -323,15 +353,21 @@ $('refresh').addEventListener('click', () => run(async () => {
   await refreshRecords();
   notify('Sejarah Google Sheets dikemas kini.');
 }));
-window.addEventListener('offline', render);
+window.addEventListener('offline', () => {
+  render();
+  checkSignal();
+});
+document.addEventListener('visibilitychange', checkSignal);
 window.addEventListener('online', () => {
   render();
+  checkSignal();
   prepareLogin();
 });
 
 resetForm();
 render();
 prepareLogin();
+checkSignal();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(error => console.warn('PWA service worker:', error));
 }

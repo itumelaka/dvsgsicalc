@@ -10,6 +10,8 @@
 
 **Jika tidak boleh login:** pastikan akaun DVS yang betul dipilih, sambungan internet aktif dan cuba muat semula halaman. Jangan kongsi token/kod akses kepada orang lain.
 
+**Bar sambungan** di atas halaman menunjukkan masa tindak balas sebenar pelayan GSI: hijau (Laju/Baik), oren (Perlahan), merah (Lemah) atau Tiada sambungan. Bacaan dikemas kini setiap 20 saat dan mungkin berbeza daripada bar isyarat telefon.
+
 ## 2. Isi maklumat pemeriksaan
 1. Masukkan **ID Ayam**, **Baka**, **Umur (bulan)**, **Tarikh Pemeriksaan** dan **Lokasi / Ladang**.
 2. Masukkan **Berat Badan Ayam (g)**, **Testis Kiri (g)** dan **Testis Kanan (g)**. Gunakan gram untuk ketiga-tiga ukuran.

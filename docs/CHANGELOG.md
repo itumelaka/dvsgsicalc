@@ -1,5 +1,11 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v8)
+- **Penunjuk sambungan:** bar isyarat memaparkan masa ulang-alik sebenar ke pelayan GSI (`/health`), diukur semula setiap 20 saat semasa halaman terbuka. Ia bukan bacaan bar isyarat telefon atau kelajuan Mbps.
+- Had: bawah 250 ms Laju; bawah 600 ms Baik; bawah 1500 ms Perlahan; selebihnya Lemah; tiada jawapan bermaksud Tiada sambungan.
+- Kalkulator turut dibuka apabila telefon ada rangkaian tetapi pelayan tidak dapat dicapai.
+- Versi cache: `dvs-gsi-clay-v8`.
+
 ## 23 Disember 2026 (v7)
 - **Rekod Peranti dibuang:** semua rekod kini disimpan ke Google Sheets sahaja. Lajur dan butang Padam rekod peranti turut dibuang.
 - Rekod lama yang mungkin wujud dalam `localStorage` (`dvs_gsi_clay_v1`) tidak dibaca dan tidak dipadam.
