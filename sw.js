@@ -1,4 +1,4 @@
-const cacheName = 'dvs-gsi-clay-v10';
+const cacheName = 'dvs-gsi-clay-v11';
 const scope = self.registration.scope;
 const shell = ['index.html', 'app.mjs', 'record.mjs', 'signal.mjs', 'farms.mjs', 'manifest.webmanifest', 'assets/icon.svg', 'assets/logo-dvs.webp'];
 const shellUrls = shell.map(path => new URL(path, scope).href);

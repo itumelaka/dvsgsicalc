@@ -1,5 +1,10 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v11)
+- Butang **Cetak** bagi setiap ladang dalam ringkasan; butang bawah memaparkan apa yang akan dicetak (nama ladang atau Semua Ladang).
+- Laporan satu ladang tidak mengulang lajur Ladang; tarikh dan ID tidak lagi terpotong dua baris.
+- Versi cache: `dvs-gsi-clay-v11`.
+
 ## 23 Disember 2026 (v10)
 - **Mula lawatan:** selepas log masuk, taip nama ladang dan tekan **Teruskan Ambil Data**. Semua rekod menggunakan ladang itu sehingga **Tukar Ladang**.
 - Cadangan nama ladang daripada rekod sedia ada. Perbezaan huruf besar/kecil dan ruang dianggap ladang yang sama; singkatan berbeza masih dikira ladang lain.

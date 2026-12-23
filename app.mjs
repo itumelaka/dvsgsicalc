@@ -128,6 +128,17 @@ function shownRecords() {
   });
 }
 
+function fillRecords(body, list) {
+  for (const record of list) {
+    const row = body.insertRow();
+    const weights = measures(record.body, record.left, record.right);
+    const gsi = String(record.gsi ?? '').replace(/%$/, '');
+    const values = [record.date, record.location, record.id, record.breed, record.body,
+      record.total || weights?.total.toFixed(2), gsi ? gsi + '%' : '', record.officer];
+    for (const value of values) row.insertCell().textContent = value === '' || value == null ? '—' : value;
+  }
+}
+
 function fillSummary(body, list, clickable = false) {
   body.replaceChildren();
   for (const item of farmSummary(list)) {
@@ -146,6 +157,15 @@ function fillSummary(body, list, clickable = false) {
     } else name.textContent = item.farm;
     for (const value of [item.count, item.average == null ? '—' : item.average.toFixed(2) + '%',
       item.below, item.within, item.above]) row.insertCell().textContent = value;
+    if (clickable) {
+      const print = document.createElement('button');
+      print.type = 'button';
+      print.className = 'btn print-one';
+      print.textContent = '🖨️ Cetak';
+      print.setAttribute('aria-label', 'Cetak laporan ' + item.farm);
+      print.addEventListener('click', () => printFarmReport(item.farm));
+      row.insertCell().append(print);
+    }
   }
 }
 
@@ -221,6 +241,7 @@ function render() {
   const list = shownRecords();
   $('csv').disabled = isDisabled || !list.length;
   $('printFarm').disabled = !list.length;
+  $('printFarm').textContent = '🖨️ Cetak ' + ($('farmFilter').value || 'Semua Ladang');
   fillSummary($('summaryRows'), list, true);
   $('summary').hidden = !list.length;
   const rows = $('rows');
@@ -233,14 +254,7 @@ function render() {
       : session ? 'Sejarah belum dimuatkan.' : 'Log masuk untuk membaca sejarah.';
     return;
   }
-  for (const record of list) {
-    const row = rows.insertRow();
-    const weights = measures(record.body, record.left, record.right);
-    const gsi = String(record.gsi ?? '').replace(/%$/, '');
-    const values = [record.date, record.location, record.id, record.breed, record.body,
-      record.total || weights?.total.toFixed(2), gsi ? gsi + '%' : '', record.officer];
-    for (const value of values) row.insertCell().textContent = value === '' || value == null ? '—' : value;
-  }
+  fillRecords(rows, list);
 }
 
 async function api(path, { token = session?.token, method = 'GET', body } = {}) {
@@ -407,15 +421,17 @@ function exportCsv() {
   });
 }
 
-function printFarmReport() {
-  const list = shownRecords();
-  if (!list.length) return;
+function printFarmReport(farm = $('farmFilter').value) {
   const [from, to] = [$('fromDate').value, $('toDate').value];
-  $('reportTitle').textContent = 'Laporan GSI — ' + ($('farmFilter').value || 'Semua ladang');
+  const list = filterRecords(liveRecords ?? [], { farm, from, to });
+  if (!list.length) return;
+  $('reportTitle').textContent = 'Laporan GSI — ' + (farm || 'Semua ladang');
   $('reportPeriod').textContent = (from || to ? 'Tarikh: ' + (from || 'awal') + ' hingga ' + (to || 'terkini') + ' · ' : '') +
     list.length + ' rekod · Dicetak ' + today();
   fillSummary($('reportSummary'), list);
-  $('reportRows').replaceChildren(...[...$('rows').rows].map(row => row.cloneNode(true)));
+  $('reportRows').replaceChildren();
+  fillRecords($('reportRows'), list);
+  $('farmReport').classList.toggle('one-farm', Boolean(farm));
   document.body.classList.add('print-farm');
   window.print();
 }
@@ -468,7 +484,7 @@ for (const id of ['farmFilter', 'fromDate', 'toDate']) $(id).addEventListener('c
   notifyHistory('');
   render();
 });
-$('printFarm').addEventListener('click', printFarmReport);
+$('printFarm').addEventListener('click', () => printFarmReport());
 window.addEventListener('afterprint', () => document.body.classList.remove('print-farm'));
 $('logout').addEventListener('click', () => {
   visit = '';

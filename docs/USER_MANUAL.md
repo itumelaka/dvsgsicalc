@@ -36,7 +36,7 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 - **Sejarah Pemeriksaan:** memaparkan rekod cloud yang dibenarkan kepada akaun semasa; bukan semestinya semua baris spreadsheet.
 - **Muat Semula Sejarah:** baca data semasa dari Google Sheets.
 - **Tapisan dan ringkasan:** pilih ladang dan julat tarikh; purata GSI dan bilangan ayam dikira daripada rekod yang dipaparkan.
-- **Cetak Laporan:** cetak ringkasan dan senarai mengikut tapisan.
+- **Cetak:** tekan **Cetak** di sebelah nama ladang untuk laporan ladang itu sahaja, atau **Cetak Semua Ladang** di bawah ringkasan. Julat tarikh yang dipilih turut digunakan.
 - **Eksport CSV:** muat turun rekod mengikut tapisan; lindungi fail eksport kerana boleh mengandungi nama pegawai dan lokasi.
 - **Cetak / PDF:** buka fungsi cetak/pengesahan pelayar.
 - **Reset:** kosongkan borang untuk pemeriksaan seterusnya; **tidak memadam rekod yang telah disimpan**.
