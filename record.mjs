@@ -28,6 +28,15 @@ export function category(gsi) {
   return gsi <= 1.1 ? 'DALAM JULAT RUJUKAN' : 'ATAS JULAT RUJUKAN';
 }
 
+// Two decimals normally; add decimals only when rounding would contradict the category.
+export function formatGsi(gsi) {
+  for (let digits = 2; digits < 8; digits += 1) {
+    const text = gsi.toFixed(digits);
+    if (category(Number(text)) === category(gsi)) return text;
+  }
+  return String(gsi);
+}
+
 function csvCell(value) {
   let text = String(value ?? '');
   if (/^[\t\r\n]|^\s*[=+@\-＝＋＠－]/u.test(text)) text = "'" + text;

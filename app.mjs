@@ -1,4 +1,4 @@
-import { category, measures, recordsCsv } from './record.mjs';
+import { category, formatGsi, measures, recordsCsv } from './record.mjs';
 
 const $ = id => document.getElementById(id);
 const fields = ['id', 'breed', 'age', 'date', 'officer', 'location', 'body', 'left', 'right'];
@@ -56,7 +56,7 @@ function notify(message, fail = false) {
 
 function calculate() {
   const result = measures($('body').value, $('left').value, $('right').value);
-  $('gsi').textContent = result ? result.gsi.toFixed(2) + '%' : '—';
+  $('gsi').textContent = result ? formatGsi(result.gsi) + '%' : '—';
   $('total').textContent = result ? result.total.toFixed(2) + ' g' : '—';
   $('weight').textContent = result ? result.b.toLocaleString('en-MY') + ' g' : '—';
   $('status').textContent = result ? category(result.gsi) : 'DATA TIDAK SAH';
@@ -105,8 +105,8 @@ function setOfficerField() {
 function render() {
   const signedIn = Boolean(session);
   const connected = Boolean(session && navigator.onLine);
-  // Keep all examination inputs and saved history behind verified DVS sign-in.
-  $('calculatorArea').hidden = Boolean(apiRoot) && !signedIn;
+  // Sign-in needs a connection, so offline only the calculator opens; history and saving stay behind sign-in.
+  $('calculatorArea').hidden = Boolean(apiRoot) && !signedIn && navigator.onLine;
   $('historySection').hidden = Boolean(apiRoot) && !signedIn;
   const isCloudDisabled = useCloud && (busy || !connected);
   $('cloudAccess').hidden = !apiRoot;
@@ -126,7 +126,7 @@ function render() {
   $('accountStatus').textContent = session
     ? session.email + (navigator.onLine ? '' : ' · Luar talian')
     : navigator.onLine ? loginUnavailable || 'Log masuk dengan akaun @dvs.gov.my untuk rekod Google Sheets.'
-      : 'Luar talian. Kalkulator dan rekod peranti masih boleh digunakan.';
+      : 'Luar talian. Kalkulator boleh digunakan. Untuk simpan, sambung internet dan log masuk; jangan tutup halaman ini supaya bacaan kekal.';
   $('historyNote').textContent = useCloud
     ? 'Sejarah Google Sheets. Rekod dipadam dikeluarkan daripada sejarah dan eksport.'
     : 'Rekod disimpan dalam pelayar peranti ini. Eksport CSV secara berkala.';
@@ -287,7 +287,7 @@ async function saveRecord() {
   if (!record) return;
   if (!useCloud) {
     const weights = measures(record.body, record.left, record.right);
-    const local = { ...record, total: weights.total.toFixed(2), gsi: weights.gsi.toFixed(2),
+    const local = { ...record, total: weights.total.toFixed(2), gsi: formatGsi(weights.gsi),
       category: category(weights.gsi), savedAt: new Date().toISOString() };
     if (persist([local, ...localRecords])) {
       render();
@@ -379,7 +379,7 @@ function printReport() {
     ['ID Ayam', $('id').value], ['Baka', $('breed').value], ['Umur (bulan)', $('age').value],
     ['Tarikh pemeriksaan', $('date').value], ['Pegawai', $('officer').value], ['Lokasi', $('location').value],
     ['Berat badan (g)', weights.b], ['Testis kiri (g)', weights.l], ['Testis kanan (g)', weights.r],
-    ['Jumlah testis (g)', weights.total.toFixed(2)], ['GSI (%)', weights.gsi.toFixed(2)],
+    ['Jumlah testis (g)', weights.total.toFixed(2)], ['GSI (%)', formatGsi(weights.gsi)],
     ['Kategori (sementara)', category(weights.gsi)],
   ];
   const table = document.createElement('table');

@@ -1,4 +1,4 @@
-const cacheName = 'dvs-gsi-clay-v5-auth-gate';
+const cacheName = 'dvs-gsi-clay-v6';
 const scope = self.registration.scope;
 const shell = ['index.html', 'app.mjs', 'record.mjs', 'manifest.webmanifest', 'assets/icon.svg', 'assets/logo-dvs.webp'];
 const shellUrls = shell.map(path => new URL(path, scope).href);
@@ -36,7 +36,17 @@ self.addEventListener('fetch', event => {
       }
     })());
   } else if (shellUrls.includes(request.url)) {
-    event.respondWith(caches.open(cacheName).then(async cache =>
-      await cache.match(request) ?? fetch(request)));
+    // Network first, so a release reaches devices that already hold an older copy.
+    event.respondWith((async () => {
+      const cache = await caches.open(cacheName);
+      try {
+        const response = await fetch(request, { cache: 'no-cache' });
+        if (!response.ok) return await cache.match(request) ?? response;
+        await cache.put(request, response.clone());
+        return response;
+      } catch {
+        return await cache.match(request) ?? Response.error();
+      }
+    })());
   }
 });
