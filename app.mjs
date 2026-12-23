@@ -1,5 +1,6 @@
 import { farmKey, farmNames, farmSummary, filterRecords, matchFarm } from './farms.mjs';
 import { category, formatGsi, measures, recordsCsv } from './record.mjs';
+import { ask, done, flip, loading, reveal } from './fx.mjs';
 import { measure, signalLevel } from './signal.mjs';
 
 const $ = id => document.getElementById(id);
@@ -29,7 +30,6 @@ const errors = {
 let liveRecords = null;
 let session = null;
 let browsing = false; // History opened from the start screen, without starting a visit.
-let revealTimer;
 let visit = ''; // Farm being recorded; chosen after sign-in, cleared on logout.
 let pendingSave = null;
 let busy = false;
@@ -66,6 +66,7 @@ function calculate() {
   const label = result ? category(result.gsi) : blank ? 'ISI BERAT' : 'DATA TIDAK SAH';
   const range = result ? (label.startsWith('DALAM') ? 'in' : 'out') : blank ? 'empty' : 'out';
   for (const id of ['status', 'miniStatus']) {
+    if ($(id).textContent !== label) flip($(id));
     $(id).textContent = label;
     $(id).dataset.range = range;
   }
@@ -171,26 +172,6 @@ function fillSummary(body, list, clickable = false) {
   }
 }
 
-// A short welcome between choosing the farm and the calculator; a tap skips it.
-function reveal(farm) {
-  const finish = () => {
-    clearTimeout(revealTimer);
-    $('reveal').hidden = true;
-  };
-  document.body.classList.remove('enter');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  $('revealName').textContent = farm;
-  $('reveal').hidden = false;
-  $('reveal').onclick = () => {
-    finish();
-    document.body.classList.remove('enter');
-  };
-  void document.body.offsetWidth; // Restart the animation on every visit.
-  document.body.classList.add('enter');
-  clearTimeout(revealTimer);
-  revealTimer = setTimeout(finish, 1500);
-}
-
 function startVisit() {
   const farm = matchFarm($('visitFarm').value, liveRecords ?? []);
   $('visitError').textContent = farm ? '' : 'Taip nama ladang dahulu.';
@@ -210,9 +191,10 @@ function startVisit() {
   $('id').focus({ preventScroll: true });
 }
 
-function changeVisit() {
+async function changeVisit() {
   if (['id', 'body', 'left', 'right'].some(field => $(field).value.trim()) && !pendingSaved() &&
-      !confirm('Bacaan dalam borang belum disimpan. Teruskan tukar ladang? Bacaan akan dikosongkan.')) return;
+      !await ask({ icon: '🥚', title: 'Bacaan belum disimpan', text: 'Kalau tukar ladang sekarang, bacaan dalam borang akan dikosongkan.',
+        yes: 'Tukar juga', no: 'Kembali' })) return;
   visit = '';
   browsing = false;
   resetForm();
@@ -315,18 +297,23 @@ function clearSession() {
   window.google?.accounts?.id?.disableAutoSelect();
 }
 
-async function run(operation) {
+async function run(operation, label) {
   if (busy) return;
   busy = true;
+  loading(label);
   render();
   try {
     await operation();
   } catch (error) {
     if (error.status === 401) clearSession();
     if (error.code === 'record_key_conflict') pendingSave = null;
-    notify(error.status ? error.message : 'Permintaan gagal. Semak sambungan dan cuba semula.', true);
+    const message = error.status ? error.message : 'Permintaan gagal. Semak sambungan dan cuba semula.';
+    notify(message, true);
+    loading();
+    ask({ icon: '😵', title: 'Alamak, tak berjaya', text: message });
   } finally {
     busy = false;
+    loading();
     render();
   }
 }
@@ -346,13 +333,13 @@ async function signIn({ credential }) {
     expiryTimer = setTimeout(() => {
       clearSession();
       render();
-      notify('Sesi telah tamat. Log masuk semula untuk rekod Google Sheets.', true);
+      ask({ icon: '⏰', title: 'Sesi telah tamat', text: 'Log masuk semula untuk sambung. Bacaan dalam borang masih kekal selagi halaman ini tidak ditutup.' });
     }, Math.max(0, session.expiresAt - Date.now()));
     setOfficerField();
     await refreshRecords();
     if (!visit) $('visitFarm').value = $('location').value;
     notify('Log masuk berjaya.');
-  });
+  }, 'Membuka rekod GSI…');
 }
 
 async function prepareLogin() {
@@ -415,6 +402,7 @@ async function saveRecord(next = false) {
     if (session !== active) return;
     liveRecords = [saved, ...(liveRecords ?? []).filter(item => item.recordKey !== saved.recordKey)];
     if (pendingSave) pendingSave.saved = true;
+    done('Rekod ' + saved.id + ' tersimpan!', 'GSI ' + $('gsi').textContent + ' · ' + $('status').textContent, $('status').dataset.range);
     if (next) {
       for (const field of ['id', 'age', 'body', 'left', 'right']) $(field).value = '';
       pendingSave = null;
@@ -422,7 +410,7 @@ async function saveRecord(next = false) {
     }
     notify('Rekod ' + saved.id + ' disahkan tersimpan dalam Google Sheets.' + (next ? ' Isi ayam seterusnya.' : ''));
     if (next) $('id').focus();
-  });
+  }, 'Menyimpan ke Google Sheets…');
 }
 
 function exportCsv() {
@@ -445,7 +433,8 @@ function exportCsv() {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     notifyHistory(list.length + ' rekod dieksport. Semak folder Downloads.');
-  });
+    done('CSV sedia!', list.length + ' rekod dieksport');
+  }, 'Menyediakan CSV…');
 }
 
 function printFarmReport(farm = $('farmFilter').value) {
@@ -531,7 +520,7 @@ $('logout').addEventListener('click', () => {
 $('refresh').addEventListener('click', () => run(async () => {
   await refreshRecords();
   notifyHistory('Sejarah Google Sheets dikemas kini.');
-}));
+}, 'Memuatkan sejarah…'));
 window.addEventListener('offline', () => {
   render();
   checkSignal();

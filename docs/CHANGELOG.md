@@ -1,5 +1,11 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v13)
+- Animasi 3D: telur pecah selepas memilih ladang, telur bergolek semasa memuatkan, kad berpusing selepas simpan atau CSV sedia.
+- Popup 3D menggantikan kotak amaran pelayar; kegagalan simpan dan sesi tamat kini dipaparkan sebagai popup.
+- Popup berjaya tidak menghalang taipan ayam seterusnya. Semua animasi dimatikan jika peranti memilih kurang gerakan.
+- Fail baharu: `fx.mjs`, `fx.css`. Versi cache: `dvs-gsi-clay-v13`.
+
 ## 23 Disember 2026 (v12)
 - Selepas log masuk, hanya kotak **Ladang mana hari ini?** dipaparkan. Kalkulator dan sejarah keluar selepas **Teruskan Ambil Data**.
 - Pautan **Lihat sejarah & laporan** membuka rekod lama tanpa memulakan lawatan.
