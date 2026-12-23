@@ -84,7 +84,7 @@ function formRecord() {
   }
   const empty = fields.find(field => !$(field).value.trim());
   if (empty) {
-    notify('Lengkapkan ID ayam, baka, umur, tarikh, pegawai dan lokasi sebelum menyimpan.', true);
+    notify('Lengkapkan ID ayam, baka, umur, tarikh dan pegawai sebelum menyimpan.', true);
     $(empty).focus();
     return null;
   }
@@ -221,7 +221,6 @@ function render() {
   $('visitCard').hidden = !signedIn || Boolean(visit);
   $('visitBar').hidden = !signedIn || !visit;
   $('visitName').textContent = visit;
-  $('location').readOnly = signedIn && Boolean(visit);
   $('startVisit').disabled = busy;
   $('changeVisit').disabled = busy;
   $('historySection').hidden = !signedIn || (!visit && !browsing);

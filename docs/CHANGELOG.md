@@ -1,5 +1,9 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v14)
+- Medan Lokasi / Ladang dibuang daripada borang pemeriksaan; nama ladang diambil daripada pilihan lawatan dan tetap disimpan dalam setiap rekod.
+- Versi cache: `dvs-gsi-clay-v14`.
+
 ## 23 Disember 2026 (v13)
 - Animasi 3D: telur pecah selepas memilih ladang, telur bergolek semasa memuatkan, kad berpusing selepas simpan atau CSV sedia.
 - Popup 3D menggantikan kotak amaran pelayar; kegagalan simpan dan sesi tamat kini dipaparkan sebagai popup.
