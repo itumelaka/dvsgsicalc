@@ -10,6 +10,7 @@ const errors = {
   api_unconfigured: 'API GSI belum dikonfigurasi.',
   dvs_account_required: 'Guna akaun Google Workspace @dvs.gov.my untuk log masuk.',
   google_signin_unavailable: 'Pengesahan Google tergendala. Cuba semula sebentar lagi.',
+  invalid_farm: 'Semak nama ladang, nama pemilik dan no. telefon.',
   invalid_login: 'Sesi telah tamat atau tidak sah. Log masuk semula.',
   invalid_record: 'Semak maklumat pemeriksaan, tarikh dan bacaan berat.',
   login_required: 'Log masuk dengan akaun @dvs.gov.my dahulu.',
@@ -28,6 +29,8 @@ const errors = {
 };
 
 let liveRecords = null;
+let farms = []; // Owner contacts live in memory only, never in browser storage.
+let filledFarm = false;
 let session = null;
 let browsing = false; // History opened from the start screen, without starting a visit.
 let visit = ''; // Farm being recorded; chosen after sign-in, cleared on logout.
@@ -172,23 +175,72 @@ function fillSummary(body, list, clickable = false) {
   }
 }
 
-function startVisit() {
-  const farm = matchFarm($('visitFarm').value, liveRecords ?? []);
-  $('visitError').textContent = farm ? '' : 'Taip nama ladang dahulu.';
-  if (!farm) {
-    $('visitFarm').focus();
+const farmFields = { owner: 'farmOwner', phone: 'farmPhone', premise: 'farmPremise' };
+
+function knownFarm(name) {
+  return farms.find(farm => farmKey(farm.name) === farmKey(name));
+}
+
+// Every place with a stored name: saved farm details first, then older records.
+function knownPlaces() {
+  return [...farms.map(farm => ({ location: farm.name })), ...liveRecords ?? []];
+}
+
+// A farm already on file fills in its own details; they can still be corrected.
+function fillFarm() {
+  const farm = knownFarm($('visitFarm').value);
+  if (farm) {
+    for (const [field, id] of Object.entries(farmFields)) $(id).value = farm[field] === 'TIADA' ? '' : farm[field];
+  } else if (filledFarm) {
+    for (const id of Object.values(farmFields)) $(id).value = '';
+  }
+  filledFarm = Boolean(farm);
+  $('farmKnown').hidden = !farm;
+}
+
+function clearFarmForm() {
+  for (const id of ['visitFarm', ...Object.values(farmFields)]) $(id).value = '';
+  filledFarm = false;
+  $('farmKnown').hidden = true;
+  $('visitError').textContent = '';
+}
+
+async function startVisit() {
+  const name = matchFarm($('visitFarm').value, knownPlaces());
+  const tidy = id => $(id).value.trim().replace(/\s+/g, ' ');
+  const farm = { name, owner: tidy('farmOwner'), phone: tidy('farmPhone'), premise: tidy('farmPremise').toUpperCase() || 'TIADA' };
+  const digits = farm.phone.replace(/\D/g, '').length;
+  const [problem, field] = !name ? ['Taip nama ladang dahulu.', 'visitFarm']
+    : !farm.owner ? ['Isi nama pemilik ladang.', 'farmOwner']
+    : !/^\+?[\d\s()-]{7,25}$/.test(farm.phone) || digits < 7 || digits > 15 ? ['Isi no. telefon pemilik yang betul, contoh 012-345 6789.', 'farmPhone']
+    : ['', ''];
+  $('visitError').textContent = problem;
+  if (problem) {
+    $(field).focus();
     return;
   }
-  visit = farm;
+  const saved = knownFarm(name);
+  if (!saved || Object.keys(farm).some(key => farm[key] !== saved[key])) {
+    const active = session;
+    let stored = null;
+    await run(async () => {
+      const response = await api('/api/farms', { method: 'POST', body: farm });
+      const result = await response.json();
+      if (session === active) stored = result.farm;
+    }, 'Menyimpan maklumat ladang…');
+    if (!stored) return;
+    farms = [...farms.filter(item => farmKey(item.name) !== farmKey(stored.name)), stored];
+  }
+  visit = name;
   browsing = false;
-  $('location').value = farm;
-  if (!farmNames(liveRecords ?? []).includes(farm)) $('farmFilter').append(new Option(farm, farm));
-  $('farmFilter').value = farm;
+  $('location').value = name;
+  if (!farmNames(liveRecords ?? []).includes(name)) $('farmFilter').append(new Option(name, name));
+  $('farmFilter').value = name;
   notify('');
   render();
   window.scrollTo(0, 0);
   document.activeElement?.blur(); // Put the phone keyboard away before the show.
-  reveal(farm);
+  reveal(name);
 }
 
 async function changeVisit() {
@@ -198,7 +250,7 @@ async function changeVisit() {
   visit = '';
   browsing = false;
   resetForm();
-  $('visitFarm').value = '';
+  clearFarmForm();
   $('farmFilter').value = '';
   notify('');
   render();
@@ -221,6 +273,8 @@ function render() {
   $('visitCard').hidden = !signedIn || Boolean(visit);
   $('visitBar').hidden = !signedIn || !visit;
   $('visitName').textContent = visit;
+  const current = knownFarm(visit);
+  $('visitOwner').textContent = current ? current.owner + ' · ID Premis: ' + current.premise : '';
   $('startVisit').disabled = busy;
   $('changeVisit').disabled = busy;
   $('historySection').hidden = !signedIn || (!visit && !browsing);
@@ -241,7 +295,7 @@ function render() {
     : online ? loginUnavailable || 'Log masuk dengan akaun @dvs.gov.my untuk rekod Google Sheets.'
       : 'Luar talian. Kalkulator boleh digunakan. Untuk simpan, sambung internet dan log masuk; jangan tutup halaman ini supaya bacaan kekal.';
   const names = farmNames(liveRecords ?? []);
-  $('farmList').replaceChildren(...names.map(name => new Option('', name)));
+  $('farmList').replaceChildren(...farmNames(knownPlaces()).map(name => new Option('', name)));
   const chosen = $('farmFilter').value;
   if (chosen && !names.some(name => farmKey(name) === farmKey(chosen))) names.push(chosen);
   $('farmFilter').replaceChildren(new Option('Semua ladang', ''), ...names.map(name => new Option(name, name)));
@@ -293,6 +347,7 @@ function clearSession() {
   clearTimeout(expiryTimer);
   session = null;
   liveRecords = null;
+  farms = [];
   setOfficerField();
   window.google?.accounts?.id?.disableAutoSelect();
 }
@@ -322,7 +377,11 @@ async function refreshRecords() {
   const active = session;
   const response = await api('/api/records');
   const { records } = await response.json();
-  if (session === active) liveRecords = records;
+  // Missing farm details must not stop the records from opening.
+  const details = await api('/api/farms').then(reply => reply.json()).catch(() => ({ farms }));
+  if (session !== active) return;
+  liveRecords = records;
+  farms = details.farms;
 }
 
 async function signIn({ credential }) {
@@ -337,7 +396,6 @@ async function signIn({ credential }) {
     }, Math.max(0, session.expiresAt - Date.now()));
     setOfficerField();
     await refreshRecords();
-    if (!visit) $('visitFarm').value = $('location').value;
     notify('Log masuk berjaya.');
   }, 'Membuka rekod GSI…');
 }
@@ -444,6 +502,8 @@ function printFarmReport(farm = $('farmFilter').value) {
   $('reportTitle').textContent = 'Laporan GSI — ' + (farm || 'Semua ladang');
   $('reportPeriod').textContent = (from || to ? 'Tarikh: ' + (from || 'awal') + ' hingga ' + (to || 'terkini') + ' · ' : '') +
     list.length + ' rekod · Dicetak ' + today();
+  const details = farm && knownFarm(farm);
+  $('reportFarm').textContent = details ? 'Pemilik: ' + details.owner + ' · ID Premis: ' + details.premise : '';
   fillSummary($('reportSummary'), list);
   $('reportRows').replaceChildren();
   fillRecords($('reportRows'), list);
@@ -492,9 +552,11 @@ $('print').addEventListener('click', printReport);
 $('csv').addEventListener('click', exportCsv);
 $('retryLogin').addEventListener('click', prepareLogin);
 $('startVisit').addEventListener('click', startVisit);
-$('visitFarm').addEventListener('keydown', event => {
+for (const id of ['visitFarm', ...Object.values(farmFields)]) $(id).addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.isComposing) startVisit();
 });
+for (const id of ['visitFarm', ...Object.values(farmFields)]) $(id).addEventListener('input', () => { $('visitError').textContent = ''; });
+$('visitFarm').addEventListener('input', fillFarm);
 $('changeVisit').addEventListener('click', changeVisit);
 $('browse').addEventListener('click', () => {
   browsing = !browsing;
@@ -509,7 +571,8 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
 $('logout').addEventListener('click', () => {
   visit = '';
   browsing = false;
-  for (const id of ['visitFarm', 'farmFilter', 'fromDate', 'toDate']) $(id).value = '';
+  clearFarmForm();
+  for (const id of ['farmFilter', 'fromDate', 'toDate']) $(id).value = '';
   notifyHistory('');
   clearSession();
   pendingSave = null;

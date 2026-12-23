@@ -10,6 +10,7 @@
 - **Backend:** Cloudflare Worker `dvs-gsi-api` dengan pengesahan token ID Google.
 - **Pangkalan data tunggal:** Google Sheets sedia ada, tab **Rekod GSI**. Worker menggunakan Google Sheets API dan Service Account production `dvs-gsi-sheets` yang mempunyai akses Editor.
 - **Simpanan:** Butang **Simpan Rekod** menghantar pemeriksaan yang sah ke API; kejayaan dipaparkan selepas respons backend. Sejarah cloud memaparkan rekod yang dibenarkan kepada pengguna.
+- **Maklumat ladang:** nama pemilik, no. telefon dan ID Premis disimpan dalam tab **Ladang** spreadsheet yang sama.
 - **Pemadaman cloud:** **Belum diaktifkan** pada frontend dan disekat di Worker. Jangan menganggap butang Padam tersedia.
 - **Satu tempat simpanan:** Semua rekod disimpan ke Google Sheets. Fungsi **Rekod Peranti** telah dibuang pada 23 Disember 2026.
 - **Tanpa Google Apps Script (GAS)** dan tanpa pangkalan data staging GSI.
@@ -35,6 +36,7 @@ Semua berat dalam **gram**. Contoh: (9.2 + 8.8) / 2500 × 100 = **0.72%**.
 - [Checkpoint LIVE — 22 November 2026](docs/CHECKPOINT_2026-11-22.md)
 - [Manual pengguna](docs/USER_MANUAL.md)
 - [Changelog](docs/CHANGELOG.md)
+- Kod API: `worker/` (ujian: `cd worker && npm ci && npm test`)
 - [Integrasi Google Sheets dan operasi](docs/GOOGLE_SHEETS.md)
 - [Keselamatan dan status release](docs/SECURITY_RELEASE.md)
 - [Skop projek](docs/PROJECT.md)

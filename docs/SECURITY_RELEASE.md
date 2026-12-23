@@ -8,10 +8,11 @@
 - Service Account production mengakses Sheets melalui JSON private key yang disimpan dalam Cloudflare encrypted Secret. **Jangan** letak credential/token dalam kod, GitHub, log atau screenshot.
 - GET sejarah dan eksport CSV ditapis mengikut pemilikan rekod (melainkan identiti ditetapkan admin oleh konfigurasi).
 - POST perlu input sah, pengguna login, dan `GSI_WRITES_ENABLED=true`; penggunaan ID rekod UUID mengurangkan risiko pendua pada retry.
-- **DELETE cloud ditutup dalam bundle production** walaupun kod sumber lama mungkin masih memaparkan laluan tersebut. Jangan redeploy tanpa menyelaraskan guard ini.
+- **DELETE cloud sentiasa ditolak** oleh kod Worker dalam `main` dan production, tanpa mengira `GSI_WRITES_ENABLED`.
+- **Data peribadi pemilik ladang** (nama dan no. telefon) disimpan dalam tab `Ladang` yang Restricted. Pegawai hanya melihat ladang yang disimpannya sendiri; admin melihat semua. Data ini tidak disimpan dalam pelayar dan no. telefon tidak dicetak dalam laporan.
 
 ## Risiko dan pemerhatian
-1. **Ketidakselarasan source/deployment:** Kod sumber Worker dalam PR `feature/cloudflare-gsi-api` belum dijamin mencerminkan perubahan hotfix dan sekatan DELETE pada bundle Cloudflare LIVE. Pengubahsuaian/penerbitan semula tanpa semakan boleh menyebabkan regresi. Ini isu operasi utama untuk dibereskan.
+1. **Source dan deployment:** Diselaraskan pada 23 Disember 2026. `worker/release/dvs-gsi-api.js` dalam `main` sama dengan versi live `6ad57410`. Versi sebelumnya, `caa50d7a`, kekal dalam Cloudflare untuk rollback.
 2. **Credential jangka panjang:** Private key Service Account perlu dikendalikan secara sulit; pertimbangkan rancangan key rotation terkawal dan kebenaran minimum, bukan memutar kunci tanpa rollback.
 3. **Polisi dan peranan:** Semak senarai admin yang dibenarkan dan keperluan perkongsian rasmi; jangan andaikan semua akaun `@dvs.gov.my` mempunyai kelulusan penggunaan organisasi.
 4. **Data setempat:** Aplikasi tidak lagi menyimpan rekod dalam pelayar (sejak 23 Disember 2026). Rekod peranti lama, jika ada, tidak dipadam secara automatik. Fail CSV eksport masih boleh mendedahkan data di peranti berkongsi; laporkan kepada pentadbir jika peranti/akaun hilang.
@@ -23,7 +24,7 @@
 - **Disahkan oleh bukti pengguna:** Login DVS, paparan kalkulator LIVE, GET sejarah HTTP 200, POST simpan yang memberi pengesahan dan baris sepadan dalam Google Sheets.
 - **Dikekalkan:** Spreadsheet utama, Service Account production, Cloudflare Worker production, kebenaran fail Restricted.
 - **Tidak dilaksanakan:** GAS, staging baharu, rekod dummy, fungsi Padam cloud.
-- **Belum selesai:** Selaraskan GitHub Worker source dengan production bundle; semak audit/admin dan kelulusan operasi sebelum peluasan penggunaan.
+- **Belum selesai:** semak senarai admin dan pegawai yang dibenarkan, serta kelulusan operasi sebelum peluasan penggunaan.
 
 ## Semakan penerimaan fungsian (rujukan)
 - (2500, 9.2, 8.8) → GSI 0.72%.

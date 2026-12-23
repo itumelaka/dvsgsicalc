@@ -1,5 +1,13 @@
 # Changelog — DVS GSI Calculator
 
+## 23 Disember 2026 (v16 + API 6ad57410)
+- **Maklumat ladang:** nama pemilik, no. telefon dan ID Premis diisi semasa memulakan lawatan. ID Premis kosong disimpan sebagai `TIADA`.
+- Ladang yang pernah direkod mengisi maklumatnya sendiri dan boleh dibetulkan.
+- Laporan satu ladang memaparkan pemilik dan ID Premis; no. telefon tidak dicetak.
+- API: laluan baharu `GET/POST /api/farms`, tab `Ladang` dicipta secara automatik pada simpanan pertama.
+- Kod sumber Worker kini berada dalam `main` (`worker/`) dan sama dengan versi live; sekatan padam dan diagnostik 403 dikekalkan.
+- Versi cache: `dvs-gsi-clay-v16`.
+
 ## 23 Disember 2026 (v15)
 - Nama penuh pegawai dipaparkan di bahagian atas menggantikan e-mel; medan Nama Pegawai dibuang daripada borang. Nama daripada akaun log masuk tetap disimpan dalam rekod.
 - Animasi telur dipanjangkan kepada lebih kurang 4.5 saat dan tamat apabila animasi benar-benar selesai, bukan mengikut jam, supaya tidak terpotong pada telefon.

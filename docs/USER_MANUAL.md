@@ -13,7 +13,7 @@
 **Bar sambungan** di atas halaman menunjukkan masa tindak balas sebenar pelayan GSI: hijau (Laju/Baik), oren (Perlahan), merah (Lemah) atau Tiada sambungan. Bacaan dikemas kini setiap 20 saat dan mungkin berbeza daripada bar isyarat telefon.
 
 ## 2. Isi maklumat pemeriksaan
-Taip **nama ladang** dan tekan **Teruskan Ambil Data**. Pilih nama yang dicadangkan jika ladang pernah direkod. Untuk ke ladang lain, tekan **Tukar Ladang**. Untuk melihat atau mencetak rekod lama sahaja, tekan **Lihat sejarah & laporan**.
+Isi **nama ladang**, **nama pemilik**, **no. telefon pemilik** dan **ID Premis**, kemudian tekan **Teruskan Ambil Data**. Biarkan ID Premis kosong jika tiada; sistem menyimpan `TIADA`. Jika ladang pernah direkod, pilih nama yang dicadangkan dan maklumat lain terisi sendiri; betulkan jika telah berubah. Untuk ke ladang lain, tekan **Tukar Ladang**. Untuk melihat atau mencetak rekod lama sahaja, tekan **Lihat sejarah & laporan**.
 
 1. Masukkan **ID Ayam**, **Baka**, **Umur (bulan)** dan **Tarikh Pemeriksaan**.
 2. Masukkan **Berat Badan Ayam (g)**, **Testis Kiri (g)** dan **Testis Kanan (g)**. Gunakan gram untuk ketiga-tiga ukuran.

@@ -6,6 +6,7 @@
 - Spreadsheet **tunggal**: https://docs.google.com/spreadsheets/d/1bAxIm4CC4uJZVjT6_iEi4p4o8N5r-54__N6JfC4s4mI/edit
 - Tab: **Rekod GSI**.
 - Lajur A:M (13 medan asal): Tarikh Pemeriksaan, ID Ayam, Baka, Umur (Bulan), Nama Pegawai, Lokasi / Ladang, Berat Badan (g), Testis Kiri (g), Testis Kanan (g), Jumlah Testis (g), GSI (%), Kategori GSI, Tarikh Rekod.
+- Tab **Ladang** (A:G): Nama Ladang, Nama Pemilik, No. Telefon, ID Premis, Dikemas Kini Oleh, Tarikh Kemas Kini, ID Akaun Pegawai. Satu baris bagi setiap ladang untuk setiap pegawai; simpanan semula mengemas kini baris yang sama. Jangan ubah tajuk lajur.
 - Lajur N:P: ID Rekod API, ID Akaun Pegawai, Status Rekod API. Disediakan untuk pengenalpastian, hak rekod dan audit.
 - **Jangan** cipta spreadsheet staging, tukar ID spreadsheet atau padam rekod sebenar untuk pengujian.
 
@@ -33,4 +34,4 @@ Sebelum pembetulan, Google Sheets API memulangkan `403 PERMISSION_DENIED` walaup
 - Jangan tampal Google ID token, kunci Service Account, URL permintaan bercredential atau data sebenar dalam isu GitHub awam.
 - Jangan tukar kunci, perkongsian atau Worker production tanpa sebab dan pelan rollback.
 - Kejayaan bacaan **tidak** membuktikan setiap jenis simpanan; pengesahan yang direkod pada checkpoint ialah satu rekod sebenar.
-- Kod Worker dalam PR `feature/cloudflare-gsi-api` mungkin tidak sama dengan bundle production yang dikemas kini terus; **selaraskan sebelum redeploy daripada GitHub**, untuk mengelakkan menghidupkan semula pemadaman atau membuang diagnostik/guard.
+- Kod Worker rasmi berada dalam `worker/` di `main`. Fail yang dideploy ialah `worker/release/dvs-gsi-api.js`; bina semula dengan `npm run bundle` dan pastikan ujian `npm test` lulus sebelum deploy. Branch `feature/cloudflare-gsi-api` ialah versi lama; **jangan deploy daripadanya**.
