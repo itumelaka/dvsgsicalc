@@ -7,7 +7,7 @@ Keperluan daripada perbincangan WhatsApp bersama Dr Farrah Alias pada 10 April 2
 - Kalkulator GSI LIVE, jumlah testis dan kategori julat rujukan sementara.
 - Antaramuka 3D dengan gaya warna DVS; medan ID ayam, baka, umur dan tarikh. Nama pegawai diambil daripada akaun login dan ladang daripada pilihan lawatan.
 - Maklumat ladang (pemilik, no. telefon, ID Premis) dalam tab `Ladang`, dengan isian automatik untuk ladang yang pernah direkod.
-- Ringkasan, tapisan, CSV dan laporan cetak mengikut ladang serta tarikh.
+- Graf 3D, ringkasan, tapisan, CSV dan laporan cetak mengikut ladang serta tarikh.
 - Penunjuk sambungan ke pelayan, animasi mula lawatan dan popup.
 - Google OAuth / Google Identity Services untuk akaun DVS `@dvs.gov.my`, dengan token identiti disahkan di Cloudflare Worker.
 - Cloudflare Worker production → Google Sheets API → **satu** spreadsheet utama, tab `Rekod GSI`.

@@ -1,5 +1,10 @@
 # Changelog — DVS GSI Calculator
 
+## 24 Disember 2026 (v19)
+- **Graf 3D** dalam Sejarah dan laporan cetak. Beberapa ladang: purata GSI dan bilangan ayam ikut julat. Satu ladang: GSI setiap ayam.
+- Graf mengikut tapisan ladang dan tarikh, dengan jalur julat rujukan 0.30%–1.10%. Tekan bar untuk butiran. Muka hadapan bar ialah nilai sebenar; kedalaman 3D hanya hiasan.
+- Fail baharu: `charts.mjs`, `charts.css`. Versi cache: `dvs-gsi-clay-v19`.
+
 ## 24 Disember 2026 (v18)
 - Telur muncul sebaik **Teruskan Ambil Data** ditekan, bergoyang sementara maklumat ladang disimpan dan sentiasa pecah sebelum kalkulator keluar. Sebelum ini telur loading hilang tanpa pecah bagi ladang baharu.
 - Animasi loading ditukar kepada ayam berlari. Setiap peringkat telur mempunyai tempoh minimum.

@@ -1,7 +1,7 @@
 # Manual Penggunaan — DVS GSI Calculator 3D
 
 **Alamat:** https://itumelaka.github.io/dvsgsicalc/  
-**Kemas kini:** 24 Disember 2026 — Versi 18.
+**Kemas kini:** 24 Disember 2026 — Versi 19.
 
 ## 1. Log masuk
 1. Buka laman dalam Chrome, Edge atau Safari semasa internet tersedia.
@@ -36,6 +36,7 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 - **Sejarah Pemeriksaan:** memaparkan rekod cloud yang dibenarkan kepada akaun semasa; bukan semestinya semua baris spreadsheet.
 - **Muat Semula Sejarah:** baca data semasa dari Google Sheets.
 - **Tapisan dan ringkasan:** pilih ladang dan julat tarikh; purata GSI dan bilangan ayam dikira daripada rekod yang dipaparkan.
+- **Graf 3D:** untuk semua ladang, graf membandingkan purata GSI dan bilangan ayam ikut julat. Pilih satu ladang untuk melihat GSI setiap ayam. Tekan bar untuk butiran.
 - **Cetak:** tekan **Cetak** di sebelah nama ladang untuk laporan ladang itu sahaja, atau **Cetak Semua Ladang** di bawah ringkasan. Julat tarikh yang dipilih turut digunakan.
 - **Eksport CSV:** muat turun rekod mengikut tapisan; lindungi fail eksport kerana boleh mengandungi nama pegawai dan nama ladang.
 - **Cetak / PDF:** buka fungsi cetak/pengesahan pelayar.

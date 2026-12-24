@@ -1,3 +1,4 @@
+import { drawCharts } from './charts.mjs';
 import { farmKey, farmNames, farmSummary, filterRecords, matchFarm } from './farms.mjs';
 import { category, formatGsi, measures, recordsCsv } from './record.mjs';
 import { ask, done, flip, hatch, loading } from './fx.mjs';
@@ -132,6 +133,41 @@ function shownRecords() {
   return filterRecords(liveRecords ?? [], {
     farm: $('farmFilter').value, from: $('fromDate').value, to: $('toDate').value,
   });
+}
+
+let chartWidth = 0;
+let chartData = '';
+// Redrawn only when the records or the width change, so the bars do not regrow on every refresh.
+function showCharts(list = shownRecords()) {
+  const box = $('charts');
+  box.hidden = !list.length;
+  $('chartTip').hidden = true;
+  const width = box.clientWidth;
+  if (box.hidden || !width) {
+    chartData = '';
+    return;
+  }
+  const data = JSON.stringify(list.map(record => [record.recordKey, record.location, record.id, record.date, record.gsi]));
+  if (data === chartData && width === chartWidth) return;
+  chartData = data;
+  chartWidth = width;
+  drawCharts(box, list, width, { columns: width >= 720 ? 2 : 1 });
+}
+
+let tipBar = null;
+let tipTop = 0;
+function showTip(event) {
+  const bar = event.target.closest?.('[data-tip]');
+  tipBar = bar ?? null;
+  const tip = $('chartTip');
+  tip.hidden = !bar;
+  if (!bar) return;
+  tip.textContent = bar.dataset.tip;
+  const area = bar.getBoundingClientRect();
+  tipTop = area.top;
+  const half = tip.offsetWidth / 2 + 8;
+  tip.style.left = Math.min(innerWidth - half, Math.max(half, area.left + area.width / 2)) + 'px';
+  tip.style.top = Math.max(tip.offsetHeight + 12, area.top - 6) + 'px';
 }
 
 function fillRecords(body, list) {
@@ -312,6 +348,7 @@ function render() {
   $('printFarm').textContent = '🖨️ Cetak ' + ($('farmFilter').value || 'Semua Ladang');
   fillSummary($('summaryRows'), list, true);
   $('summary').hidden = !list.length;
+  showCharts(list);
   const rows = $('rows');
   rows.replaceChildren();
   $('count').textContent = list.length + ' rekod';
@@ -510,6 +547,7 @@ function printFarmReport(farm = $('farmFilter').value) {
   const details = farm && knownFarm(farm);
   $('reportFarm').textContent = details ? 'Pemilik: ' + details.owner + ' · ID Premis: ' + details.premise : '';
   fillSummary($('reportSummary'), list);
+  drawCharts($('reportCharts'), list, 680, { columns: 2, paper: true });
   $('reportRows').replaceChildren();
   fillRecords($('reportRows'), list);
   $('farmReport').classList.toggle('one-farm', Boolean(farm));
@@ -571,6 +609,14 @@ for (const id of ['farmFilter', 'fromDate', 'toDate']) $(id).addEventListener('c
   notifyHistory('');
   render();
 });
+for (const type of ['pointerover', 'focusin', 'click']) $('charts').addEventListener(type, showTip);
+for (const type of ['pointerleave', 'focusout']) $('charts').addEventListener(type, () => { $('chartTip').hidden = true; });
+window.addEventListener('scroll', () => {
+  if ($('chartTip').hidden || !tipBar) return;
+  // A tap can nudge the page a little; follow that, and close on a real scroll.
+  if (Math.abs(tipBar.getBoundingClientRect().top - tipTop) > 60) $('chartTip').hidden = true;
+}, { passive: true, capture: true });
+window.addEventListener('resize', () => showCharts());
 $('printFarm').addEventListener('click', () => printFarmReport());
 window.addEventListener('afterprint', () => document.body.classList.remove('print-farm'));
 $('logout').addEventListener('click', () => {

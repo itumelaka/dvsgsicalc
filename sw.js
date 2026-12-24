@@ -1,6 +1,6 @@
-const cacheName = 'dvs-gsi-clay-v18';
+const cacheName = 'dvs-gsi-clay-v19';
 const scope = self.registration.scope;
-const shell = ['index.html', 'app.mjs', 'record.mjs', 'signal.mjs', 'farms.mjs', 'fx.mjs', 'fx.css', 'manifest.webmanifest', 'assets/icon.svg', 'assets/logo-dvs.webp'];
+const shell = ['index.html', 'app.mjs', 'record.mjs', 'signal.mjs', 'farms.mjs', 'fx.mjs', 'fx.css', 'charts.mjs', 'charts.css', 'manifest.webmanifest', 'assets/icon.svg', 'assets/logo-dvs.webp'];
 const shellUrls = shell.map(path => new URL(path, scope).href);
 const indexUrl = shellUrls[0];
 

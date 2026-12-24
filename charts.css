@@ -1,0 +1,14 @@
+.charts{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:18px 0 8px}
+.chart{margin:0;padding:16px;min-width:0;border-radius:20px;background:#f7f9ff;box-shadow:inset 4px 4px 9px #d7e0f3,inset -4px -4px 9px #fff}
+.chart figcaption b{display:block;font-size:14px;overflow-wrap:anywhere}.chart figcaption small{display:block;margin:4px 0 10px;font-size:12px;line-height:1.45;color:#5b6b96}
+.chart-scroll{overflow-x:auto;overflow-y:hidden}.chart svg{display:block;font-family:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:12px;font-weight:700}.legend span{display:flex;align-items:center;gap:6px}
+.bar3d{cursor:pointer;outline:none;transform-box:fill-box;animation:.7s calc(var(--i)*55ms) cubic-bezier(.2,1.25,.4,1) backwards}
+.grow-x{transform-origin:left center;animation-name:grow-x}.grow-y{transform-origin:center bottom;animation-name:grow-y}
+.bar3d:hover,.bar3d:focus-visible{filter:brightness(1.1) drop-shadow(0 3px 4px #14266b55)}
+@keyframes grow-x{from{transform:scaleX(0)}}@keyframes grow-y{from{transform:scaleY(0)}}
+.chart-tip{position:fixed;z-index:15;max-width:min(280px,calc(100vw - 24px));padding:9px 13px;border-radius:12px;background:#142e79;color:#fff;font-size:12px;font-weight:700;line-height:1.4;text-align:center;overflow-wrap:anywhere;pointer-events:none;transform:translate(-50%,-100%);box-shadow:0 8px 18px #14266b66}
+.chart-tip[hidden],.charts[hidden]{display:none}
+@media(min-width:720px){.charts:not(.single){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.bar3d{animation:none}}
+@media print{.chart-tip{display:none}.bar3d{animation:none}#reportCharts:not(.single){grid-template-columns:repeat(2,minmax(0,1fr))}#reportCharts .chart{padding:12px;box-shadow:none;border:1px solid #d7e0f3;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}#reportCharts .chart-scroll{overflow:visible}#reportCharts.single{display:block}#reportCharts.single .chart{break-inside:auto}#reportCharts svg,#reportCharts figcaption{break-inside:avoid}#reportCharts figcaption,#reportCharts .legend{break-after:avoid}#reportCharts svg{max-width:100%;height:auto}}

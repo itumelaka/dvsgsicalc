@@ -21,6 +21,10 @@ export function filterRecords(records, { farm = '', from = '', to = '' } = {}) {
     (!from || String(record.date) >= from) && (!to || String(record.date) <= to));
 }
 
+export function gsiOf(record) {
+  return measures(record.body, record.left, record.right)?.gsi ?? numberInput(record.gsi);
+}
+
 export function farmSummary(records) {
   const farms = new Map();
   for (const record of records) {
@@ -28,7 +32,7 @@ export function farmSummary(records) {
     const row = farms.get(key) ?? { farm: matchFarm(record.location, records) || 'Tiada nama', count: 0, sum: 0, valid: 0, below: 0, within: 0, above: 0 };
     farms.set(key, row);
     row.count += 1;
-    const gsi = measures(record.body, record.left, record.right)?.gsi ?? numberInput(record.gsi);
+    const gsi = gsiOf(record);
     if (!Number.isFinite(gsi)) continue;
     row.valid += 1;
     row.sum += gsi;
