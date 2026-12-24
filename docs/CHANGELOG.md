@@ -1,5 +1,11 @@
 # Changelog — DVS GSI Calculator
 
+## 24 Disember 2026 (v18)
+- Telur muncul sebaik **Teruskan Ambil Data** ditekan, bergoyang sementara maklumat ladang disimpan dan sentiasa pecah sebelum kalkulator keluar. Sebelum ini telur loading hilang tanpa pecah bagi ladang baharu.
+- Animasi loading ditukar kepada ayam berlari. Setiap peringkat telur mempunyai tempoh minimum.
+- Peranti yang memilih kurang gerakan mendapat gambar pegun selama 1.8 saat.
+- Versi cache: `dvs-gsi-clay-v18`.
+
 ## 23 Disember 2026 (v17)
 - Animasi telur dimainkan peringkat demi peringkat; peringkat seterusnya hanya bermula selepas yang sebelumnya selesai, supaya tidak terpotong pada telefon. Langkau hanya selepas ayam keluar.
 - Aplikasi memuatkan versi baharu sendiri jika belum log masuk dan borang kosong. Nombor versi dipaparkan di bawah halaman.

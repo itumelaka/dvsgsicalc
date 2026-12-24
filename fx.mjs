@@ -4,7 +4,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const egg = '<div class="egg3d"><i class="shell bottom back"></i><span class="bird">🐓</span><i class="shell bottom"></i><i class="shell top"></i></div>';
 
 document.body.insertAdjacentHTML('beforeend', `
-<div class="fx fx-load" id="fxLoad" role="status" hidden><div class="stage" aria-hidden="true">${egg}<i class="ground"></i></div><p id="fxLoadText"></p></div>
+<div class="fx fx-load" id="fxLoad" role="status" hidden><div class="track" aria-hidden="true"><span class="runner">🐓</span><i class="ground"></i></div><p id="fxLoadText"></p></div>
 <div class="fx fx-reveal" id="fxReveal" role="status" hidden><i class="flash"></i><div class="stage" aria-hidden="true"><div class="bits">${'<i></i>'.repeat(18)}</div>${egg}</div><p>Jom mula di</p><b id="fxRevealName"></b></div>
 <div class="fx-done" id="fxDone" role="status" hidden><div class="done-card"><span class="tick" aria-hidden="true">✓</span><strong id="fxDoneTitle"></strong><span id="fxDoneText"></span></div></div>
 <dialog class="fx-ask" id="fxAsk" aria-labelledby="fxAskTitle"><span class="ask-icon" id="fxAskIcon" aria-hidden="true"></span><h2 id="fxAskTitle"></h2><p id="fxAskText"></p><div class="ask-buttons"><button class="btn" id="fxNo" type="button"></button><button class="btn red" id="fxYes" type="button"></button></div></dialog>`);
@@ -33,10 +33,11 @@ export function loading(text) {
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const painted = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-// Resolves when the named animation has really finished; the timer only covers a browser that never says so.
-function finished(name, limit) {
+// Resolves once the animation has ended AND its full time has passed, whichever is later.
+// The limit only covers a browser that never reports the end.
+function finished(name, least, limit) {
   const box = $('fxReveal');
-  return new Promise(resolve => {
+  const ended = new Promise(resolve => {
     const stop = () => {
       clearTimeout(timer);
       box.removeEventListener('animationend', heard);
@@ -46,41 +47,67 @@ function finished(name, limit) {
     const timer = setTimeout(stop, limit);
     box.addEventListener('animationend', heard);
   });
+  return Promise.all([ended, wait(least)]);
 }
 
 let show = 0;
-// One stage at a time: a slow phone makes the show longer, never shorter.
-export async function reveal(name) {
+// The egg drops at once and keeps shaking while the work goes on.
+// crack() lets the rooster out and resolves when the show is over; cancel() is for work that failed.
+export function hatch(name) {
   const box = $('fxReveal');
   const page = document.body.classList;
   const current = ++show;
   const over = () => current !== show;
+  const still = calm();
   page.remove('enter');
-  if (calm()) return;
-  const play = async (stage, animation, limit) => {
+  box.onclick = null;
+  box.dataset.stage = still ? 'still' : 'ready';
+  $('fxRevealName').textContent = name;
+  box.hidden = false;
+  const play = async (stage, animation, least, limit) => {
     await painted();
     if (over()) return;
-    const end = animation && finished(animation, limit);
+    const end = finished(animation, least, limit);
     box.dataset.stage = stage;
     await end;
   };
-  box.onclick = null;
-  box.dataset.stage = 'ready';
-  $('fxRevealName').textContent = name;
-  box.hidden = false;
-  await wait(400); // The phone keyboard slides away and the picture is prepared.
-  await play('drop', 'drop', 4000);
-  await play('shake', 'shake', 5000);
-  await play('pop', 'leap', 6000);
-  if (over()) return;
-  let skip;
-  const tapped = new Promise(resolve => { skip = resolve; });
-  box.onclick = skip; // Only once the rooster is out.
-  await Promise.race([wait(1500), tapped]);
-  if (over()) return;
-  page.add('enter');
-  await play('out', 'fx-out', 2500);
-  if (!over()) box.hidden = true;
+  let release;
+  let open = false;
+  const ready = new Promise(resolve => { release = resolve; });
+  const story = (async () => {
+    if (still) { // The phone asks for less motion: same picture, nothing moves.
+      await Promise.all([ready, wait(1800)]);
+    } else {
+      await wait(400); // The phone keyboard slides away and the picture is prepared.
+      await play('drop', 'drop', 750, 4000);
+      do {
+        await play('shake', 'shake', 1300, 5000);
+        if (!open && !over()) box.dataset.stage = 'rest';
+      } while (!open && !over());
+      await play('pop', 'leap', 1600, 6000);
+      if (over()) return;
+      let skip;
+      const tapped = new Promise(resolve => { skip = resolve; });
+      box.onclick = skip; // Only once the rooster is out.
+      await Promise.race([wait(1500), tapped]);
+      if (over()) return;
+      page.add('enter');
+      await play('out', 'fx-out', 450, 2500);
+    }
+    if (!over()) box.hidden = true;
+  })();
+  return {
+    crack() {
+      open = true;
+      release();
+      return story;
+    },
+    cancel() {
+      if (over()) return;
+      show += 1;
+      box.hidden = true;
+    },
+  };
 }
 
 let doneTimer;

@@ -1,6 +1,6 @@
 import { farmKey, farmNames, farmSummary, filterRecords, matchFarm } from './farms.mjs';
 import { category, formatGsi, measures, recordsCsv } from './record.mjs';
-import { ask, done, flip, loading, reveal } from './fx.mjs';
+import { ask, done, flip, hatch, loading } from './fx.mjs';
 import { measure, signalLevel } from './signal.mjs';
 
 const $ = id => document.getElementById(id);
@@ -219,6 +219,9 @@ async function startVisit() {
     $(field).focus();
     return;
   }
+  if (busy) return;
+  document.activeElement?.blur(); // Put the phone keyboard away before the show.
+  const show = hatch(name);
   const saved = knownFarm(name);
   if (!saved || Object.keys(farm).some(key => farm[key] !== saved[key])) {
     const active = session;
@@ -227,8 +230,11 @@ async function startVisit() {
       const response = await api('/api/farms', { method: 'POST', body: farm });
       const result = await response.json();
       if (session === active) stored = result.farm;
-    }, 'Menyimpan maklumat ladang…');
-    if (!stored) return;
+    });
+    if (!stored) {
+      show.cancel();
+      return;
+    }
     farms = [...farms.filter(item => farmKey(item.name) !== farmKey(stored.name)), stored];
   }
   visit = name;
@@ -239,8 +245,7 @@ async function startVisit() {
   notify('');
   render();
   window.scrollTo(0, 0);
-  document.activeElement?.blur(); // Put the phone keyboard away before the show.
-  reveal(name);
+  show.crack();
 }
 
 async function changeVisit() {
