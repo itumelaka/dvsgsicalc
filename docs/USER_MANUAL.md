@@ -1,7 +1,7 @@
 # Manual Penggunaan — DVS GSI Calculator 3D
 
 **Alamat:** https://itumelaka.github.io/dvsgsicalc/  
-**Kemas kini:** 24 Disember 2026 — Versi 19.
+**Kemas kini:** 24 Disember 2026 — Versi 20.
 
 ## 1. Log masuk
 1. Buka laman dalam Chrome, Edge atau Safari semasa internet tersedia.

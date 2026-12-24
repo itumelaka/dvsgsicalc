@@ -103,7 +103,7 @@ function sortedBirds(records) {
 function birdChart(birds, width, top) {
   const texts = [];
   const left = 44;
-  const slot = Math.min(64, Math.max(40, (width - left - 14) / Math.max(birds.length, 1)));
+  const slot = Math.min(100, Math.max(40, (width - left - 14) / Math.max(birds.length, 1)));
   const wide = Math.max(width, Math.ceil(left + birds.length * slot + 14));
   const high = 190;
   const base = high + 24;

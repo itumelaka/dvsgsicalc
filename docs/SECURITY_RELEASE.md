@@ -11,6 +11,10 @@
 - **DELETE cloud sentiasa ditolak** oleh kod Worker dalam `main` dan production, tanpa mengira `GSI_WRITES_ENABLED`.
 - **Data peribadi pemilik ladang** (nama dan no. telefon) disimpan dalam tab `Ladang` yang Restricted. Pegawai hanya melihat ladang yang disimpannya sendiri; admin melihat semua. Data ini tidak disimpan dalam pelayar dan no. telefon tidak dicetak dalam laporan.
 
+- **Content Security Policy** pada halaman menyekat skrip sisipan dan penghantaran data ke hos lain. Jika menambah perkhidmatan luar atau menukar alamat API, kemas kini senarai dalam `index.html`.
+- **Clickjacking:** aplikasi berhenti jika dibuka dalam bingkai laman lain, kerana GitHub Pages tidak menyokong header `frame-ancestors`.
+- **Kebergantungan:** `npm audit` dalam `worker/` bersih pada 24 Disember 2026.
+
 ## Risiko dan pemerhatian
 1. **Source dan deployment:** Diselaraskan pada 23 Disember 2026. `worker/release/dvs-gsi-api.js` dalam `main` sama dengan versi live `6ad57410`. Versi sebelumnya, `caa50d7a`, kekal dalam Cloudflare untuk rollback.
 2. **Credential jangka panjang:** Private key Service Account perlu dikendalikan secara sulit; pertimbangkan rancangan key rotation terkawal dan kebenaran minimum, bukan memutar kunci tanpa rollback.

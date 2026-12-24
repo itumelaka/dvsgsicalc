@@ -4,6 +4,12 @@ import { category, formatGsi, measures, recordsCsv } from './record.mjs';
 import { ask, done, flip, hatch, loading } from './fx.mjs';
 import { measure, signalLevel } from './signal.mjs';
 
+// GitHub Pages cannot send frame-ancestors, so refuse to run inside another site's page.
+if (window.top !== window.self) {
+  document.body.textContent = 'Buka aplikasi ini terus di itumelaka.github.io/dvsgsicalc.';
+  throw new Error('Aplikasi tidak boleh dipaparkan dalam laman lain.');
+}
+
 const $ = id => document.getElementById(id);
 const fields = ['id', 'breed', 'age', 'date', 'officer', 'location', 'body', 'left', 'right'];
 const apiRoot = $('cloudAccess').dataset.apiUrl.trim().replace(/\/+$/, '');

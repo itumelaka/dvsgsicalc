@@ -1,5 +1,11 @@
 # Changelog — DVS GSI Calculator
 
+## 24 Disember 2026 (v20)
+- **Content Security Policy:** hanya kod aplikasi sendiri dan log masuk Google boleh berjalan; data hanya boleh dihantar ke API GSI dan Google.
+- Aplikasi enggan berjalan di dalam bingkai laman lain (perlindungan clickjacking).
+- Alat pembangunan `wrangler` dikemas kini ke 4.177.0; `npm audit` bersih. Kod API live tidak berubah.
+- Versi cache: `dvs-gsi-clay-v20`.
+
 ## 24 Disember 2026 (v19)
 - **Graf 3D** dalam Sejarah dan laporan cetak. Beberapa ladang: purata GSI dan bilangan ayam ikut julat. Satu ladang: GSI setiap ayam.
 - Graf mengikut tapisan ladang dan tarikh, dengan jalur julat rujukan 0.30%–1.10%. Tekan bar untuk butiran. Muka hadapan bar ialah nilai sebenar; kedalaman 3D hanya hiasan.
