@@ -1,6 +1,7 @@
+import { adminPage } from './admin.mjs';
 import { drawCharts } from './charts.mjs';
 import { farmKey, farmNames, farmSummary, filterRecords, matchFarm } from './farms.mjs';
-import { category, formatGsi, measures, recordsCsv } from './record.mjs';
+import { category, defaultRange, formatGsi, measures, recordsCsv } from './record.mjs';
 import { ask, done, flip, hatch, loading } from './fx.mjs';
 import { measure, signalLevel } from './signal.mjs';
 
@@ -15,14 +16,24 @@ const fields = ['id', 'breed', 'age', 'date', 'officer', 'location', 'body', 'le
 const apiRoot = $('cloudAccess').dataset.apiUrl.trim().replace(/\/+$/, '');
 const errors = {
   api_unconfigured: 'API GSI belum dikonfigurasi.',
+  breed_not_listed: 'Baka ini tiada dalam senarai. Tekan Muat Semula Sejarah, kemudian pilih baka semula.',
+  control_missing: 'Sistem belum disediakan atau tab Log Admin hilang. Hubungi admin utama GSI.',
+  control_schema: 'Tajuk tab Log Admin telah berubah. Hubungi admin utama GSI.',
   dvs_account_required: 'Guna akaun Google Workspace @dvs.gov.my untuk log masuk.',
   google_signin_unavailable: 'Pengesahan Google tergendala. Cuba semula sebentar lagi.',
+  invalid_breed_name: 'Semak nama baka. Senarai boleh memuatkan 200 baka.',
+  invalid_email: 'Taip satu e-mel @dvs.gov.my yang betul.',
   invalid_farm: 'Semak nama ladang, nama pemilik dan no. telefon.',
   invalid_login: 'Sesi telah tamat atau tidak sah. Log masuk semula.',
+  invalid_range: 'Minimum mesti melebihi 0 dan kurang daripada maksimum.',
   invalid_record: 'Semak maklumat pemeriksaan, tarikh dan bacaan berat.',
   login_required: 'Log masuk dengan akaun @dvs.gov.my dahulu.',
   no_records: 'Tiada rekod dalam Google Sheets untuk dieksport.',
+  officer_blocked: 'Akaun ini telah disekat. Hubungi admin utama GSI.',
   officer_not_allowed: 'Akaun ini belum dibenarkan mengakses projek GSI.',
+  owner_only: 'Hanya admin utama boleh membuka bahagian ini.',
+  protected_account: 'Akaun admin utama tidak boleh diubah di sini.',
+  reason_required: 'Tulis sebab, antara 3 hingga 200 aksara.',
   record_changed: 'Rekod telah berubah. Muat semula sejarah sebelum cuba semula.',
   record_deleted: 'Rekod ini telah dipadam. Reset borang untuk membuat pemeriksaan baharu.',
   record_key_conflict: 'ID simpanan bertindih. Tekan Simpan Rekod sekali lagi.',
@@ -36,6 +47,8 @@ const errors = {
 };
 
 let liveRecords = null;
+let limits = defaultRange;
+let managing = false; // The owner's page is open.
 let farms = []; // Owner contacts live in memory only, never in browser storage.
 let filledFarm = false;
 let session = null;
@@ -68,12 +81,12 @@ function notifyHistory(message, fail = false) {
 
 function calculate() {
   const result = measures($('body').value, $('left').value, $('right').value);
-  $('gsi').textContent = result ? formatGsi(result.gsi) + '%' : '—';
+  $('gsi').textContent = result ? formatGsi(result.gsi, limits) + '%' : '—';
   $('total').textContent = result ? result.total.toFixed(2) + ' g' : '—';
   $('weight').textContent = result ? result.b.toLocaleString('en-MY') + ' g' : '—';
   // An untouched form is not a mistake; only complete readings can be wrong.
   const blank = ['body', 'left', 'right'].some(field => !$(field).value.trim() && !$(field).validity.badInput);
-  const label = result ? category(result.gsi) : blank ? 'ISI BERAT' : 'DATA TIDAK SAH';
+  const label = result ? category(result.gsi, limits) : blank ? 'ISI BERAT' : 'DATA TIDAK SAH';
   const range = result ? (label.startsWith('DALAM') ? 'in' : 'out') : blank ? 'empty' : 'out';
   for (const id of ['status', 'miniStatus']) {
     if ($(id).textContent !== label) flip($(id));
@@ -95,7 +108,7 @@ function formRecord() {
   const empty = fields.find(field => !$(field).value.trim());
   if (empty) {
     notify('Lengkapkan ID ayam, baka, umur dan tarikh sebelum menyimpan.', true);
-    $(empty).focus();
+    (empty === 'breed' && !$('breedPick').hidden ? $('breedPick') : $(empty)).focus();
     return null;
   }
   const age = Number($('age').value);
@@ -105,6 +118,27 @@ function formRecord() {
     return null;
   }
   return Object.fromEntries(fields.map(field => [field, $(field).value.trim()]));
+}
+
+// Range and breed list come from the server; the calculator keeps its defaults without them.
+function applySettings(settings) {
+  if (!settings) return;
+  limits = { min: settings.min, max: settings.max };
+  for (const place of document.querySelectorAll('[data-range-text]')) place.textContent = limits.min.toFixed(2) + '%–' + limits.max.toFixed(2) + '%';
+  chartData = '';
+  const pick = $('breedPick');
+  pick.replaceChildren(new Option('Pilih baka', ''), ...settings.breeds.map(name => new Option(name, name)));
+  pick.hidden = !settings.breeds.length;
+  $('breed').hidden = !pick.hidden;
+  showBreed();
+  calculate();
+}
+
+function showBreed() {
+  const pick = $('breedPick');
+  if (pick.hidden) return;
+  pick.value = [...pick.options].find(option => farmKey(option.value) === farmKey($('breed').value))?.value ?? '';
+  $('breed').value = pick.value;
 }
 
 function setOfficerField() {
@@ -157,7 +191,7 @@ function showCharts(list = shownRecords()) {
   if (data === chartData && width === chartWidth) return;
   chartData = data;
   chartWidth = width;
-  drawCharts(box, list, width, { columns: width >= 720 ? 2 : 1 });
+  drawCharts(box, list, width, { columns: width >= 720 ? 2 : 1, limits });
 }
 
 let tipBar = null;
@@ -316,15 +350,18 @@ function render() {
   // A phone can report a network while nothing gets through, so the measured result counts too.
   const online = navigator.onLine && serverReachable;
   // Sign-in needs a connection, so offline only the calculator opens; history and saving stay behind sign-in.
-  $('calculatorArea').hidden = signedIn ? !visit : online;
-  $('visitCard').hidden = !signedIn || Boolean(visit);
-  $('visitBar').hidden = !signedIn || !visit;
+  $('openAdmin').hidden = !session?.owner || managing;
+  $('openAdmin').disabled = busy || !connected;
+  $('adminSection').hidden = !managing;
+  $('calculatorArea').hidden = signedIn ? !visit || managing : online;
+  $('visitCard').hidden = !signedIn || Boolean(visit) || managing;
+  $('visitBar').hidden = !signedIn || !visit || managing;
   $('visitName').textContent = visit;
   const current = knownFarm(visit);
   $('visitOwner').textContent = current ? current.owner + ' · ID Premis: ' + current.premise : '';
   $('startVisit').disabled = busy;
   $('changeVisit').disabled = busy;
-  $('historySection').hidden = !signedIn || (!visit && !browsing);
+  $('historySection').hidden = !signedIn || managing || (!visit && !browsing);
   $('browse').textContent = browsing ? 'Tutup sejarah' : 'Lihat sejarah & laporan';
   const isDisabled = busy || !connected;
   $('googleButton').hidden = Boolean(session) || !navigator.onLine;
@@ -395,6 +432,8 @@ function clearSession() {
   clearTimeout(expiryTimer);
   session = null;
   liveRecords = null;
+  managing = false;
+  admin.clear();
   farms = [];
   setOfficerField();
   window.google?.accounts?.id?.disableAutoSelect();
@@ -408,7 +447,7 @@ async function run(operation, label) {
   try {
     await operation();
   } catch (error) {
-    if (error.status === 401) clearSession();
+    if (error.status === 401 || error.code === 'officer_blocked') clearSession();
     if (error.code === 'record_key_conflict') pendingSave = null;
     const message = error.status ? error.message : 'Permintaan gagal. Semak sambungan dan cuba semula.';
     notify(message, true);
@@ -424,11 +463,12 @@ async function run(operation, label) {
 async function refreshRecords() {
   const active = session;
   const response = await api('/api/records');
-  const { records } = await response.json();
+  const { records, settings } = await response.json();
   // Missing farm details must not stop the records from opening.
   const details = await api('/api/farms').then(reply => reply.json()).catch(() => ({ farms }));
   if (session !== active) return;
   liveRecords = records;
+  applySettings(settings);
   farms = details.farms;
 }
 
@@ -485,6 +525,7 @@ function resetForm() {
   for (const field of fields) $(field).value = '';
   $('date').value = today();
   $('location').value = visit;
+  showBreed();
   pendingSave = null;
   setOfficerField();
   calculate();
@@ -508,7 +549,7 @@ async function saveRecord(next = false) {
     if (session !== active) return;
     liveRecords = [saved, ...(liveRecords ?? []).filter(item => item.recordKey !== saved.recordKey)];
     if (pendingSave) pendingSave.saved = true;
-    done('Rekod ' + saved.id + ' tersimpan!', 'GSI ' + $('gsi').textContent + ' · ' + $('status').textContent, $('status').dataset.range);
+    done('Rekod ' + saved.id + ' tersimpan!', 'GSI ' + $('gsi').textContent + ' · ' + saved.category, String(saved.category).startsWith('DALAM') ? 'in' : 'out');
     if (next) {
       for (const field of ['id', 'age', 'body', 'left', 'right']) $(field).value = '';
       pendingSave = null;
@@ -553,7 +594,7 @@ function printFarmReport(farm = $('farmFilter').value) {
   const details = farm && knownFarm(farm);
   $('reportFarm').textContent = details ? 'Pemilik: ' + details.owner + ' · ID Premis: ' + details.premise : '';
   fillSummary($('reportSummary'), list);
-  drawCharts($('reportCharts'), list, 680, { columns: 2, paper: true });
+  drawCharts($('reportCharts'), list, 680, { columns: 2, paper: true, limits });
   $('reportRows').replaceChildren();
   fillRecords($('reportRows'), list);
   $('farmReport').classList.toggle('one-farm', Boolean(farm));
@@ -571,8 +612,8 @@ function printReport() {
     ['ID Ayam', $('id').value], ['Baka', $('breed').value], ['Umur (bulan)', $('age').value],
     ['Tarikh pemeriksaan', $('date').value], ['Pegawai', $('officer').value], ['Lokasi', $('location').value],
     ['Berat badan (g)', weights.b], ['Testis kiri (g)', weights.l], ['Testis kanan (g)', weights.r],
-    ['Jumlah testis (g)', weights.total.toFixed(2)], ['GSI (%)', formatGsi(weights.gsi)],
-    ['Kategori (sementara)', category(weights.gsi)],
+    ['Jumlah testis (g)', weights.total.toFixed(2)], ['GSI (%)', formatGsi(weights.gsi, limits)],
+    ['Kategori (sementara)', category(weights.gsi, limits)],
   ];
   const table = document.createElement('table');
   for (const [label, value] of entries) {
@@ -587,6 +628,39 @@ function printReport() {
   window.print();
 }
 
+const admin = adminPage({
+  records: () => liveRecords ?? [],
+  done: (title, text) => done(title, text),
+  async request(body) {
+    const active = session;
+    let view = null;
+    await run(async () => {
+      const reply = await (await api('/api/admin', body && { method: 'POST', body })).json();
+      if (session === active) view = reply;
+    }, body ? 'Menyimpan perubahan…' : 'Membuka urusan sistem…');
+    return view;
+  },
+  async changed(settings, recordsChanged) {
+    applySettings(settings);
+    if (recordsChanged) await run(refreshRecords, 'Mengemas kini rekod…');
+  },
+});
+
+$('openAdmin').addEventListener('click', async () => {
+  if (!await admin.open()) return;
+  managing = true;
+  render();
+  window.scrollTo(0, 0);
+});
+$('closeAdmin').addEventListener('click', () => {
+  managing = false;
+  admin.clear();
+  render();
+});
+$('breedPick').addEventListener('change', () => {
+  $('breed').value = $('breedPick').value;
+  notify('');
+});
 for (const field of fields) $(field).addEventListener('input', () => {
   calculate();
   notify('');

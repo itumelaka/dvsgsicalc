@@ -14,7 +14,7 @@ function requiredText(value) {
   return value.trim();
 }
 
-export function validateRecord(input, officer) {
+export function validateRecord(input, officer, range) {
   if (typeof input?.recordKey !== 'string' || !recordKeyPattern.test(input.recordKey)) {
     throw new ApiError(400, 'invalid_record_key');
   }
@@ -41,7 +41,7 @@ export function validateRecord(input, officer) {
     right: weights.r,
     total: Number(weights.total.toFixed(2)),
     gsi: Number(weights.gsi.toFixed(2)),
-    category: category(weights.gsi),
+    category: category(weights.gsi, range),
     savedAt: new Date().toISOString(),
   };
 }
@@ -106,6 +106,41 @@ export function sheetsDiagnostics(error, env) {
     serviceIdentityMatchesProduction: matches };
 }
 
+// "-1" after the time marks a row replaced by a correction. Older API versions still read it as cancelled.
+const cancelledState = (officer, mark = '') => 'DIPADAM:' + new Date().toISOString() + mark + ':' + officer.sub;
+const replaced = record => record.state.includes('Z-1:');
+
+// An exact cell match remains correct if somebody sorts or inserts a row.
+const changeState = (sheetId, find, replacement) => ({ findReplace: {
+  find,
+  replacement,
+  matchEntireCell: true,
+  matchCase: true,
+  includeFormulas: false,
+  range: { sheetId, startRowIndex: 1, startColumnIndex: 15, endColumnIndex: 16 },
+} });
+
+const metadataIdOf = key => parseInt(key.slice(0, 8), 16) % 2147483647 + 1;
+
+// Sheets rejects an existing metadata ID and applies the entire batch atomically.
+// A retry cannot append a second row even if the first request finishes late.
+function addRecord(sheetId, record) {
+  return [
+    { createDeveloperMetadata: { developerMetadata: {
+      location: { sheetId },
+      visibility: 'DOCUMENT',
+      metadataId: metadataIdOf(record.recordKey),
+      metadataKey,
+      metadataValue: record.recordKey,
+    } } },
+    { appendCells: {
+      sheetId,
+      rows: [rowData([...recordFields.map(field => record[field]), record.recordKey, record.owner, 'AKTIF:' + record.recordKey])],
+      fields: 'userEnteredValue',
+    } },
+  ];
+}
+
 export class RecordSheet {
   constructor(env, write) {
     this.tab = env.SHEETS_TAB;
@@ -135,9 +170,17 @@ export class RecordSheet {
     return response.json();
   }
 
-  async sheetId() {
+  async properties() {
     const { sheets } = await this.request('?fields=sheets(properties(sheetId,title,gridProperties(columnCount)))');
-    const tab = sheets?.map(sheet => sheet.properties).find(properties => properties.title === this.tab);
+    return sheets?.map(sheet => sheet.properties).find(properties => properties.title === this.tab);
+  }
+
+  async tabId() {
+    return (await this.properties())?.sheetId;
+  }
+
+  async sheetId() {
+    const tab = await this.properties();
     if (!Number.isInteger(tab?.sheetId) || !(tab.gridProperties?.columnCount >= 16)) {
       throw new ApiError(503, 'sheets_schema');
     }
@@ -166,7 +209,7 @@ export class RecordSheet {
           throw new ApiError(503, 'sheets_schema');
         }
       }
-      records.push({ ...record, recordKey, owner, deleted: state.startsWith('DIPADAM:') });
+      records.push({ ...record, recordKey, owner, state, deleted: state.startsWith('DIPADAM:') });
     }
     return { records, needsHeaders };
   }
@@ -192,9 +235,7 @@ export class RecordSheet {
     if (existing) return existing;
 
     const sheetId = await this.sheetId();
-    // Sheets rejects an existing metadata ID and applies the entire batch atomically.
-    // A retry cannot append a second row even if the first request finishes late.
-    const metadataId = parseInt(record.recordKey.slice(0, 8), 16) % 2147483647 + 1;
+    const metadataId = metadataIdOf(record.recordKey);
     const requests = [];
     if (before.needsHeaders) {
       requests.push({ updateCells: {
@@ -203,27 +244,7 @@ export class RecordSheet {
         fields: 'userEnteredValue',
       } });
     }
-    requests.push(
-      { createDeveloperMetadata: {
-        developerMetadata: {
-          location: { sheetId },
-          visibility: 'DOCUMENT',
-          metadataId,
-          metadataKey,
-          metadataValue: record.recordKey,
-        },
-      } },
-      { appendCells: {
-        sheetId,
-        rows: [rowData([
-          ...recordFields.map(field => record[field]),
-          record.recordKey,
-          record.owner,
-          'AKTIF:' + record.recordKey,
-        ])],
-        fields: 'userEnteredValue',
-      } },
-    );
+    requests.push(...addRecord(sheetId, record));
     try {
       await this.request(':batchUpdate', { requests });
     } catch (error) {
@@ -242,25 +263,53 @@ export class RecordSheet {
     return { record: publicRecord(record, officer), created: true };
   }
 
-  async delete(key, officer) {
+  async cancelled(officer) {
     const { records } = await this.read();
-    const record = records.find(item => item.recordKey === key);
-    if (!record || !canDelete(record, officer)) throw new ApiError(404, 'record_not_found');
-    if (record.deleted) return;
+    return records.reverse().filter(record => record.deleted && !replaced(record)).slice(0, 200)
+      .map(record => publicRecord(record, officer));
+  }
+
+  // Cancelling only changes the status cell; the row and its readings stay in the sheet.
+  async setCancelled(key, cancel, officer, note) {
+    const record = (await this.read()).records.find(item => item.recordKey === key);
+    if (!record || replaced(record)) throw new ApiError(404, 'record_not_found');
+    if (record.deleted === cancel) return;
     const sheetId = await this.sheetId();
-    // An exact cell match remains correct if somebody sorts or inserts a row.
-    const { replies } = await this.request(':batchUpdate', { requests: [{ findReplace: {
-      find: 'AKTIF:' + key,
-      replacement: 'DIPADAM:' + new Date().toISOString() + ':' + officer.sub,
-      matchEntireCell: true,
-      matchCase: true,
-      includeFormulas: false,
-      range: { sheetId, startRowIndex: 1, startColumnIndex: 15, endColumnIndex: 16 },
-    } }] });
-    if (!replies?.[0]?.findReplace?.occurrencesChanged) {
-      const latest = (await this.read()).records.find(item => item.recordKey === key);
-      if (!latest?.deleted) throw new ApiError(409, 'record_changed');
+    const { replies } = await this.request(':batchUpdate', { requests: [
+      changeState(sheetId, record.state, cancel ? cancelledState(officer) : 'AKTIF:' + key),
+      note(record),
+    ] });
+    if (!replies?.[0]?.findReplace?.occurrencesChanged) throw new ApiError(409, 'record_changed');
+  }
+
+  // A correction adds a new row and retires the old one, so the first reading is never lost.
+  async correct(key, fixed, officer, range, note) {
+    const { records } = await this.read();
+    if (records.some(item => item.recordKey === fixed.recordKey)) return; // Retry of a finished correction.
+    const old = records.find(item => item.recordKey === key);
+    if (!old) throw new ApiError(404, 'record_not_found');
+    if (old.deleted) throw new ApiError(409, 'record_changed');
+    const sameWeights = ['body', 'left', 'right'].every(field => old[field] === fixed[field]);
+    const record = { ...fixed, owner: old.owner, officer: old.officer,
+      category: sameWeights ? old.category : category(measures(fixed.body, fixed.left, fixed.right).gsi, range) };
+    const sheetId = await this.sheetId();
+    let replies;
+    try {
+      ({ replies } = await this.request(':batchUpdate', { requests: [
+        changeState(sheetId, old.state, cancelledState(officer, '-1')),
+        ...addRecord(sheetId, record),
+        note(old),
+      ] }));
+    } catch (error) {
+      if ((await this.read()).records.some(item => item.recordKey === fixed.recordKey)) return;
+      throw error;
     }
+    if (replies?.[0]?.findReplace?.occurrencesChanged) return;
+    // Somebody changed the old row in between: take the new row back instead of keeping both.
+    await this.request(':batchUpdate', { requests: [
+      changeState(sheetId, 'AKTIF:' + fixed.recordKey, cancelledState(officer, '-1')),
+    ] });
+    throw new ApiError(409, 'record_changed');
   }
 }
 

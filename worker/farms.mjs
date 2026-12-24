@@ -31,11 +31,6 @@ export class FarmSheet extends RecordSheet {
     this.range = "'" + farmsTab + "'!A1:G";
   }
 
-  async tabId() {
-    const { sheets } = await this.request('?fields=sheets(properties(sheetId,title,gridProperties(columnCount)))');
-    return sheets?.map(sheet => sheet.properties).find(properties => properties.title === farmsTab)?.sheetId;
-  }
-
   // Returns null while the tab has not been created yet.
   async readFarms() {
     let values;

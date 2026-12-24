@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 import { exportJWK, exportPKCS8, generateKeyPair, SignJWT } from 'jose';
+import { logHeaders } from './control.mjs';
 import { farmHeaders } from './farms.mjs';
 import worker from './index.mjs';
 
@@ -20,6 +21,7 @@ const cells = row => row.values.map(cell => cell.userEnteredValue.stringValue);
 globalThis.fetch = async (url, options) => {
   if (url.endsWith('/oauth2/v3/certs')) return Response.json({ keys: [jwk] });
   if (url.endsWith('/token')) return Response.json({ access_token: 'x', expires_in: 3600 });
+  if (decodeURIComponent(url).includes("'Log Admin'!")) return Response.json({ values: [logHeaders] });
   calls += 1;
   const path = decodeURIComponent(new URL(url).pathname + new URL(url).search);
   if (path.includes('/values/')) {

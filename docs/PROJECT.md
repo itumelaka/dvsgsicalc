@@ -13,6 +13,7 @@ Keperluan daripada perbincangan WhatsApp bersama Dr Farrah Alias pada 10 April 2
 - Cloudflare Worker production → Google Sheets API → **satu** spreadsheet utama, tab `Rekod GSI`.
 - Simpan pemeriksaan sebenar, baca semula sejarah cloud, eksport CSV dan cetak/PDF.
 - PWA dengan cache shell aplikasi; kalkulator sahaja boleh digunakan tanpa internet.
+- Urus Sistem untuk admin utama: admin, sekatan pegawai, pembetulan rekod, julat GSI, senarai baka dan log perubahan.
 - Pemadaman cloud **dikunci**, tidak tersedia untuk pengguna pada release ini.
 
 ## Bukti pencapaian

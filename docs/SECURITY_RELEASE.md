@@ -5,10 +5,13 @@
 ## Seni bina dan akses
 - Frontend HTTPS di GitHub Pages, backend HTTPS Cloudflare Worker `dvs-gsi-api`, data dalam satu spreadsheet Google Sheets Restricted.
 - Backend mengesahkan Google ID token (signature/JWKS, issuer, audience, hosted domain `dvs.gov.my`, `email_verified`, `sub`); frontend sahaja bukan kawalan akses.
-- **Admin** ditetapkan dalam `GSI_ADMIN_EMAILS` di Cloudflare (dipisahkan dengan koma). Gmail hanya diterima jika alamatnya disenaraikan di situ; akaun tersebut wajib menggunakan 2-Step Verification dan tidak dikongsi. Buang alamat daripada tetapan untuk menarik balik akses.
+- **Tiga peranan:** pegawai (data sendiri), admin (lihat semua) dan admin utama (lihat semua serta Urus Sistem). Semakan dibuat oleh API pada setiap permintaan; menyembunyikan butang bukan kawalan akses.
+- **Sekatan** berkuat kuasa dalam 30 saat pada semua laluan. Admin utama tidak boleh disekat atau dibuang melalui web. Jika log tidak dapat dibaca, API menolak akses.
+- **Admin utama** ditetapkan dalam `GSI_ADMIN_EMAILS` di Cloudflare (dipisahkan dengan koma). Gmail hanya diterima jika alamatnya disenaraikan di situ; akaun tersebut wajib menggunakan 2-Step Verification dan tidak dikongsi. Buang alamat daripada tetapan untuk menarik balik akses.
 - Service Account production mengakses Sheets melalui JSON private key yang disimpan dalam Cloudflare encrypted Secret. **Jangan** letak credential/token dalam kod, GitHub, log atau screenshot.
 - GET sejarah dan eksport CSV ditapis mengikut pemilikan rekod (melainkan identiti ditetapkan admin oleh konfigurasi).
 - POST perlu input sah, pengguna login, dan `GSI_WRITES_ENABLED=true`; penggunaan ID rekod UUID mengurangkan risiko pendua pada retry.
+- Admin utama boleh membatalkan atau membetulkan rekod dengan sebab; baris asal kekal dan perubahan dicatat dalam `Log Admin`.
 - **DELETE cloud sentiasa ditolak** oleh kod Worker dalam `main` dan production, tanpa mengira `GSI_WRITES_ENABLED`.
 - **Data peribadi pemilik ladang** (nama dan no. telefon) disimpan dalam tab `Ladang` yang Restricted. Pegawai hanya melihat ladang yang disimpannya sendiri; admin melihat semua. Data ini tidak disimpan dalam pelayar dan no. telefon tidak dicetak dalam laporan.
 

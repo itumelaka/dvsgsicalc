@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 import { exportJWK, exportPKCS8, generateKeyPair, jwtVerify, SignJWT } from 'jose';
 import { category, measures, recordHeaders } from '../record.mjs';
+import { forgetControl, logHeaders } from './control.mjs';
 import worker from './index.mjs';
 
 const { privateKey, publicKey } = await generateKeyPair('RS256', { extractable: true });
@@ -37,6 +38,7 @@ beforeEach(() => {
   metadata = new Map();
   sheetStatus = 200;
   dropAppendReply = false;
+  forgetControl();
   sheetRequests = 0;
   appendBatches = 0;
   usedScopes = [];
@@ -59,6 +61,7 @@ globalThis.fetch = async (url, options) => {
     return Response.json({ access_token: payload.scope, expires_in: 3600 });
   }
   assert.ok(url.startsWith(sheetUrl), 'No request leaves the local test');
+  if (decodeURIComponent(url).includes("'Log Admin'!")) return Response.json({ values: [logHeaders] }, { status: sheetStatus });
   sheetRequests += 1;
   const scope = options.headers.Authorization.slice('Bearer '.length);
   assert.ok([writeScope, readScope].includes(scope));
@@ -229,7 +232,7 @@ test('writes require explicit activation and listing only uses a read-only Sheet
   const readOnly = { ...env, GSI_WRITES_ENABLED: 'false' };
   const history = await request('/api/records', { settings: readOnly, token });
   assert.equal(history.status, 200);
-  assert.deepEqual(await history.json(), { records: [] });
+  assert.deepEqual(await history.json(), { records: [], settings: { min: 0.3, max: 1.1, breeds: [] } });
   const csv = await request('/api/records.csv', { settings: readOnly, token });
   assert.equal(csv.status, 404);
   assert.deepEqual(usedScopes, [readScope, readScope]);

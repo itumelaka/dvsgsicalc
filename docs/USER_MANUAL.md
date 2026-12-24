@@ -1,7 +1,7 @@
 # Manual Penggunaan — DVS GSI Calculator 3D
 
 **Alamat:** https://itumelaka.github.io/dvsgsicalc/  
-**Kemas kini:** 24 Disember 2026 — Versi 21.
+**Kemas kini:** 24 Disember 2026 — Versi 22.
 
 ## 1. Log masuk
 1. Buka laman dalam Chrome, Edge atau Safari semasa internet tersedia.
@@ -41,7 +41,7 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 - **Eksport CSV:** muat turun rekod mengikut tapisan; lindungi fail eksport kerana boleh mengandungi nama pegawai dan nama ladang.
 - **Cetak / PDF:** buka fungsi cetak/pengesahan pelayar.
 - **Reset:** kosongkan borang untuk pemeriksaan seterusnya; **tidak memadam rekod yang telah disimpan**.
-- **Padam:** **belum tersedia** untuk rekod Google Sheets dalam release ini.
+- **Rekod tersilap:** hubungi admin utama untuk membetulkan atau membatalkannya. Rekod tidak dipadam daripada Google Sheets.
 
 ## 5. Tanpa internet dan pemasangan PWA
 - Tanpa internet, kalkulator boleh dibuka selepas aplikasi pernah dibuka semasa ada talian, tetapi **rekod tidak boleh disimpan**. Catat bacaan dalam buku, kemudian masukkan ke sistem apabila ada talian.
@@ -50,7 +50,15 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 - Nombor versi dipaparkan di bawah halaman. Jika versi pada telefon lebih lama, tutup dan buka semula aplikasi, atau tekan **Ctrl + Shift + R** pada komputer.
 - Animasi telur keluar selepas **Teruskan Ambil Data**. Tekan skrin selepas ayam keluar untuk terus ke kalkulator.
 
-## 6. Perhatian keselamatan dan saintifik
+## 6. Urus Sistem (admin utama sahaja)
+Tekan **Urus Sistem** di atas halaman. Butang ini hanya dipaparkan kepada admin utama.
+
+- **Pengguna:** taip e-mel `@dvs.gov.my` untuk melantik admin atau menyekat pegawai. Admin yang dilantik boleh melihat semua rekod, tetapi tidak boleh membuka Urus Sistem. Perubahan berkuat kuasa dalam masa 30 saat.
+- **Rekod:** cari rekod, kemudian tekan **Betulkan** atau **Batalkan** dan tulis sebabnya. Rekod batal boleh dipulihkan.
+- **Tetapan:** tukar julat GSI untuk rekod baharu dan urus senarai baka. Jika senarai baka kosong, pegawai menaip baka sendiri.
+- **Log:** 200 perubahan terkini. Log penuh berada dalam tab `Log Admin`; jangan ubah tab itu dengan tangan.
+
+## 7. Perhatian keselamatan dan saintifik
 - Gunakan peranti dan akaun yang dibenarkan, kemudian **Log Keluar** pada peranti berkongsi.
 - Jangan kongsi token login, kata laluan, private key atau fail data rasmi secara terbuka.
 - Ikut SOP pensampelan, kebajikan haiwan, bioselamatan dan arahan pentadbir.

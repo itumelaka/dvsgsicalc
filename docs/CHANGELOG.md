@@ -1,5 +1,13 @@
 # Changelog — DVS GSI Calculator
 
+## 24 Disember 2026 (v22 + API admin)
+- **Urus Sistem** untuk admin utama: lantik atau buang admin, sekat pegawai, betulkan, batalkan atau pulihkan rekod, tukar julat GSI, urus senarai baka dan lihat log.
+- Tab baharu `Log Admin` dalam Google Sheets menyimpan setiap perubahan: tarikh, oleh siapa, tindakan dan sebab. Baris hanya ditambah, tidak diubah.
+- Pembetulan rekod menambah baris baharu; bacaan asal kekal dalam Sheets. Kategori rekod lama tidak berubah apabila julat ditukar.
+- Jika tab `Log Admin` hilang, API menolak semua pegawai kecuali admin utama supaya sekatan tidak terbuka dengan sendirinya.
+- Respons API membawa `Content-Security-Policy`, `Referrer-Policy` dan `Strict-Transport-Security`.
+- Fail baharu: `admin.mjs`, `admin.css`, `worker/control.mjs`. Versi cache: `dvs-gsi-clay-v22`.
+
 ## 24 Disember 2026 (v21)
 - **Admin:** akaun dalam tetapan Cloudflare `GSI_ADMIN_EMAILS` boleh melihat rekod dan maklumat ladang semua pegawai. Pegawai lain kekal melihat data sendiri sahaja.
 - API menerima alamat `@gmail.com` hanya jika alamat itu dinamakan dalam `GSI_ADMIN_EMAILS`. Semua Gmail lain ditolak.

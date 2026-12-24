@@ -1,7 +1,7 @@
 # DVS GSI Calculator 3D
 
 **Aplikasi:** https://itumelaka.github.io/dvsgsicalc/  
-**Status teknikal (24 Disember 2026, Versi 21):** Login Google DVS, maklumat ladang, pengiraan GSI LIVE, sejarah ikut ladang dan **simpan rekod production ke Google Sheets** telah diuji pada sistem live. Ini **bukan** pengesahan saintifik atau kelulusan penggunaan rasmi organisasi.
+**Status teknikal (24 Disember 2026, Versi 22):** Login Google DVS, maklumat ladang, pengiraan GSI LIVE, sejarah ikut ladang dan **simpan rekod production ke Google Sheets** telah diuji pada sistem live. Ini **bukan** pengesahan saintifik atau kelulusan penggunaan rasmi organisasi.
 
 ## Seni bina LIVE
 

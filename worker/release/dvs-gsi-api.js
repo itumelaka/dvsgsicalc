@@ -47,9 +47,10 @@ function measures(body, left, right) {
   }
   return { b, l, r, total, gsi: total / b * 100 };
 }
-function category(gsi) {
-  if (gsi < 0.3) return "BAWAH JULAT RUJUKAN";
-  return gsi <= 1.1 ? "DALAM JULAT RUJUKAN" : "ATAS JULAT RUJUKAN";
+var defaultRange = { min: 0.3, max: 1.1 };
+function category(gsi, { min, max } = defaultRange) {
+  if (gsi < min) return "BAWAH JULAT RUJUKAN";
+  return gsi <= max ? "DALAM JULAT RUJUKAN" : "ATAS JULAT RUJUKAN";
 }
 function csvCell(value) {
   let text = String(value ?? "");
@@ -1024,8 +1025,8 @@ function isUsableJWK(jwk, entry, alg, kid) {
   const { kty, key_ops: keyOps, ext, kid: jwkKid, alg: jwkAlg, use, crv } = jwk;
   return (ext === void 0 || typeof ext == "boolean") && (keyOps === void 0 || Array.isArray(keyOps) && keyOps.every((operation, index) => typeof operation == "string" && keyOps.indexOf(operation) === index) && keyOps.includes("verify")) && entry.kty.includes(kty) && (kid === void 0 || typeof kid == "string" && kid === jwkKid) && (jwkAlg === void 0 ? kty !== "AKP" : alg === jwkAlg) && (use === void 0 || use === "sig") && (!entry.crv || crv === entry.crv);
 }
-async function importWithAlgCache(cache2, jwk, entry) {
-  const cached = cache2.get(jwk) || cache2.set(jwk, {}).get(jwk), { alg } = entry;
+async function importWithAlgCache(cache3, jwk, entry) {
+  const cached = cache3.get(jwk) || cache3.set(jwk, {}).get(jwk), { alg } = entry;
   if (cached[alg] === void 0) {
     const pending = jwkToKey(entry, jwk, true).then((key) => {
       if (key.type !== "public")
@@ -1117,10 +1118,10 @@ function createRemoteJWKSet(url, options) {
     throw new TypeError('"timeoutDuration" option must be a non-negative integer');
   const timeoutDuration = typeof timeoutOption == "number" ? timeoutOption : 5e3, cooldownDuration = validateDuration(opts.cooldownDuration, 3e4, "cooldownDuration"), cacheMaxAge = validateDuration(opts.cacheMaxAge, 6e5, "cacheMaxAge"), headers = new Headers(opts.headers);
   USER_AGENT && !headers.has("User-Agent") && headers.set("User-Agent", USER_AGENT), headers.has("accept") || headers.set("accept", "application/json, application/jwk-set+json");
-  const fetchImpl = opts[customFetch], cache2 = opts[jwksCache];
+  const fetchImpl = opts[customFetch], cache3 = opts[jwksCache];
   let jwksTimestamp, pendingFetch, reloadSequence = 0, appliedSequence = 0, local;
-  if (cache2 && typeof cache2 == "object") {
-    const { uat, jwks } = cache2;
+  if (cache3 && typeof cache3 == "object") {
+    const { uat, jwks } = cache3;
     isFreshFor(uat, cacheMaxAge) && isJwkSet(jwks) && (jwksTimestamp = uat, local = createLocalJWKSet(jwks));
   }
   const reload = async () => {
@@ -1131,7 +1132,7 @@ function createRemoteJWKSet(url, options) {
           return;
         local = next;
         const updatedAt = Date.now();
-        cache2 && (cache2.uat = updatedAt, cache2.jwks = json2), jwksTimestamp = updatedAt, appliedSequence = sequence;
+        cache3 && (cache3.uat = updatedAt, cache3.jwks = json2), jwksTimestamp = updatedAt, appliedSequence = sequence;
       }).finally(() => {
         pendingFetch === current && (pendingFetch = void 0);
       });
@@ -1224,9 +1225,10 @@ async function verifyOfficer(request, env) {
     throw new ApiError(401, "invalid_login");
   }
   const email = typeof payload.email === "string" ? sameEmail(payload.email) : "";
-  const admin = emails(env.GSI_ADMIN_EMAILS).includes(email);
+  const owners = emails(env.GSI_ADMIN_EMAILS);
+  const owner = owners.includes(email);
   const dvsAccount = payload.hd === officerDomain && /^[^@\s]+@dvs\.gov\.my$/.test(email);
-  const namedGmail = admin && payload.hd === void 0 && /^[^@\s]+@gmail\.com$/.test(email);
+  const namedGmail = owner && payload.hd === void 0 && /^[^@\s]+@gmail\.com$/.test(email);
   if (payload.email_verified !== true || !(dvsAccount || namedGmail)) {
     throw new ApiError(403, "dvs_account_required");
   }
@@ -1240,7 +1242,9 @@ async function verifyOfficer(request, env) {
     email,
     name: name || email,
     expiresAt: payload.exp * 1e3,
-    admin
+    owner,
+    owners,
+    admin: owner
   };
 }
 async function exchangeServiceToken(secret, scope) {
@@ -1297,7 +1301,7 @@ function requiredText(value) {
   }
   return value.trim();
 }
-function validateRecord(input, officer) {
+function validateRecord(input, officer, range) {
   if (typeof input?.recordKey !== "string" || !recordKeyPattern.test(input.recordKey)) {
     throw new ApiError(400, "invalid_record_key");
   }
@@ -1322,7 +1326,7 @@ function validateRecord(input, officer) {
     right: weights.r,
     total: Number(weights.total.toFixed(2)),
     gsi: Number(weights.gsi.toFixed(2)),
-    category: category(weights.gsi),
+    category: category(weights.gsi, range),
     savedAt: (/* @__PURE__ */ new Date()).toISOString()
   };
 }
@@ -1391,6 +1395,33 @@ function sheetsDiagnostics(error, env) {
     serviceIdentityMatchesProduction: matches
   };
 }
+var cancelledState = (officer, mark = "") => "DIPADAM:" + (/* @__PURE__ */ new Date()).toISOString() + mark + ":" + officer.sub;
+var replaced = (record) => record.state.includes("Z-1:");
+var changeState = (sheetId, find, replacement) => ({ findReplace: {
+  find,
+  replacement,
+  matchEntireCell: true,
+  matchCase: true,
+  includeFormulas: false,
+  range: { sheetId, startRowIndex: 1, startColumnIndex: 15, endColumnIndex: 16 }
+} });
+var metadataIdOf = (key) => parseInt(key.slice(0, 8), 16) % 2147483647 + 1;
+function addRecord(sheetId, record) {
+  return [
+    { createDeveloperMetadata: { developerMetadata: {
+      location: { sheetId },
+      visibility: "DOCUMENT",
+      metadataId: metadataIdOf(record.recordKey),
+      metadataKey,
+      metadataValue: record.recordKey
+    } } },
+    { appendCells: {
+      sheetId,
+      rows: [rowData([...recordFields.map((field) => record[field]), record.recordKey, record.owner, "AKTIF:" + record.recordKey])],
+      fields: "userEnteredValue"
+    } }
+  ];
+}
 var RecordSheet = class {
   constructor(env, write) {
     this.tab = env.SHEETS_TAB;
@@ -1419,9 +1450,15 @@ var RecordSheet = class {
     }
     return response.json();
   }
-  async sheetId() {
+  async properties() {
     const { sheets } = await this.request("?fields=sheets(properties(sheetId,title,gridProperties(columnCount)))");
-    const tab = sheets?.map((sheet) => sheet.properties).find((properties) => properties.title === this.tab);
+    return sheets?.map((sheet) => sheet.properties).find((properties) => properties.title === this.tab);
+  }
+  async tabId() {
+    return (await this.properties())?.sheetId;
+  }
+  async sheetId() {
+    const tab = await this.properties();
     if (!Number.isInteger(tab?.sheetId) || !(tab.gridProperties?.columnCount >= 16)) {
       throw new ApiError(503, "sheets_schema");
     }
@@ -1444,7 +1481,7 @@ var RecordSheet = class {
           throw new ApiError(503, "sheets_schema");
         }
       }
-      records.push({ ...record, recordKey, owner, deleted: state.startsWith("DIPADAM:") });
+      records.push({ ...record, recordKey, owner, state, deleted: state.startsWith("DIPADAM:") });
     }
     return { records, needsHeaders };
   }
@@ -1466,7 +1503,7 @@ var RecordSheet = class {
     const existing = checkExisting(before.records);
     if (existing) return existing;
     const sheetId = await this.sheetId();
-    const metadataId = parseInt(record.recordKey.slice(0, 8), 16) % 2147483647 + 1;
+    const metadataId = metadataIdOf(record.recordKey);
     const requests = [];
     if (before.needsHeaders) {
       requests.push({ updateCells: {
@@ -1475,27 +1512,7 @@ var RecordSheet = class {
         fields: "userEnteredValue"
       } });
     }
-    requests.push(
-      { createDeveloperMetadata: {
-        developerMetadata: {
-          location: { sheetId },
-          visibility: "DOCUMENT",
-          metadataId,
-          metadataKey,
-          metadataValue: record.recordKey
-        }
-      } },
-      { appendCells: {
-        sheetId,
-        rows: [rowData([
-          ...recordFields.map((field) => record[field]),
-          record.recordKey,
-          record.owner,
-          "AKTIF:" + record.recordKey
-        ])],
-        fields: "userEnteredValue"
-      } }
-    );
+    requests.push(...addRecord(sheetId, record));
     try {
       await this.request(":batchUpdate", { requests });
     } catch (error) {
@@ -1513,24 +1530,53 @@ var RecordSheet = class {
     }
     return { record: publicRecord(record, officer), created: true };
   }
-  async delete(key, officer) {
+  async cancelled(officer) {
     const { records } = await this.read();
-    const record = records.find((item) => item.recordKey === key);
-    if (!record || !canDelete(record, officer)) throw new ApiError(404, "record_not_found");
-    if (record.deleted) return;
+    return records.reverse().filter((record) => record.deleted && !replaced(record)).slice(0, 200).map((record) => publicRecord(record, officer));
+  }
+  // Cancelling only changes the status cell; the row and its readings stay in the sheet.
+  async setCancelled(key, cancel, officer, note) {
+    const record = (await this.read()).records.find((item) => item.recordKey === key);
+    if (!record || replaced(record)) throw new ApiError(404, "record_not_found");
+    if (record.deleted === cancel) return;
     const sheetId = await this.sheetId();
-    const { replies } = await this.request(":batchUpdate", { requests: [{ findReplace: {
-      find: "AKTIF:" + key,
-      replacement: "DIPADAM:" + (/* @__PURE__ */ new Date()).toISOString() + ":" + officer.sub,
-      matchEntireCell: true,
-      matchCase: true,
-      includeFormulas: false,
-      range: { sheetId, startRowIndex: 1, startColumnIndex: 15, endColumnIndex: 16 }
-    } }] });
-    if (!replies?.[0]?.findReplace?.occurrencesChanged) {
-      const latest = (await this.read()).records.find((item) => item.recordKey === key);
-      if (!latest?.deleted) throw new ApiError(409, "record_changed");
+    const { replies } = await this.request(":batchUpdate", { requests: [
+      changeState(sheetId, record.state, cancel ? cancelledState(officer) : "AKTIF:" + key),
+      note(record)
+    ] });
+    if (!replies?.[0]?.findReplace?.occurrencesChanged) throw new ApiError(409, "record_changed");
+  }
+  // A correction adds a new row and retires the old one, so the first reading is never lost.
+  async correct(key, fixed, officer, range, note) {
+    const { records } = await this.read();
+    if (records.some((item) => item.recordKey === fixed.recordKey)) return;
+    const old = records.find((item) => item.recordKey === key);
+    if (!old) throw new ApiError(404, "record_not_found");
+    if (old.deleted) throw new ApiError(409, "record_changed");
+    const sameWeights = ["body", "left", "right"].every((field) => old[field] === fixed[field]);
+    const record = {
+      ...fixed,
+      owner: old.owner,
+      officer: old.officer,
+      category: sameWeights ? old.category : category(measures(fixed.body, fixed.left, fixed.right).gsi, range)
+    };
+    const sheetId = await this.sheetId();
+    let replies;
+    try {
+      ({ replies } = await this.request(":batchUpdate", { requests: [
+        changeState(sheetId, old.state, cancelledState(officer, "-1")),
+        ...addRecord(sheetId, record),
+        note(old)
+      ] }));
+    } catch (error) {
+      if ((await this.read()).records.some((item) => item.recordKey === fixed.recordKey)) return;
+      throw error;
     }
+    if (replies?.[0]?.findReplace?.occurrencesChanged) return;
+    await this.request(":batchUpdate", { requests: [
+      changeState(sheetId, "AKTIF:" + fixed.recordKey, cancelledState(officer, "-1"))
+    ] });
+    throw new ApiError(409, "record_changed");
   }
 };
 function sheetsFailure(error) {
@@ -1538,6 +1584,194 @@ function sheetsFailure(error) {
   if ([401, 403, 404].includes(error.status)) return new ApiError(503, "sheets_access");
   if (error.status === 429) return new ApiError(503, "sheets_quota");
   return new ApiError(503, "sheets_unavailable");
+}
+
+// control.mjs
+var logTab = "Log Admin";
+var logHeaders = ["Tarikh", "Oleh", "Tindakan", "Perkara", "Nilai", "Sebab"];
+var newSheetId = 20261224;
+var cacheMs = 3e4;
+var cache2 = /* @__PURE__ */ new Map();
+var clean = (value) => typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+var breedKey = (name) => clean(name).toLowerCase();
+function parseRange(text) {
+  const [min, max] = String(text).split("-").map(Number);
+  return min > 0 && max > min && max <= 100 ? { min, max } : null;
+}
+function currentState(rows) {
+  const people = /* @__PURE__ */ new Map();
+  const breeds = /* @__PURE__ */ new Map();
+  let range = defaultRange;
+  for (const { at, by, action, subject, value, reason } of rows) {
+    if (action === "ADMIN" || action === "SEKAT") people.set(sameEmail(subject), { email: sameEmail(subject), role: action, by, at, reason });
+    else if (action === "BUANG ADMIN" || action === "BUKA SEKATAN") people.delete(sameEmail(subject));
+    else if (action === "JULAT GSI") range = parseRange(value) ?? range;
+    else if (action === "TAMBAH BAKA") breeds.set(breedKey(subject), clean(subject));
+    else if (action === "BUANG BAKA") breeds.delete(breedKey(subject));
+  }
+  return { people, settings: { ...range, breeds: [...breeds.values()].sort((a, b) => a.localeCompare(b, "ms")) } };
+}
+var ControlLog = class extends RecordSheet {
+  constructor(env, write) {
+    super({ ...env, SHEETS_TAB: logTab }, write);
+    this.range = "'" + logTab + "'!A1:F";
+  }
+  // Returns null while the tab does not exist.
+  async rows() {
+    let values;
+    try {
+      ({ values = [] } = await this.request("/values/" + encodeURIComponent(this.range) + "?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING"));
+    } catch (error) {
+      if (error.status === 400 && await this.tabId() === void 0) return null;
+      throw error;
+    }
+    const [header = [], ...rows] = values;
+    if (!logHeaders.every((label, index) => label === header[index])) throw new ApiError(503, "control_schema");
+    return rows.filter((row) => row[2]).map((row) => {
+      const [at, by, action, subject, value, reason] = Array.from({ length: 6 }, (_, cell) => String(row[cell] ?? ""));
+      return { at, by, action, subject, value, reason };
+    });
+  }
+  async create() {
+    const header = { values: rowData(logHeaders).values.map((cell) => ({ ...cell, userEnteredFormat: {
+      backgroundColor: { red: 0.118, green: 0.216, blue: 0.522 },
+      textFormat: { bold: true, foregroundColor: { red: 1, green: 1, blue: 1 } }
+    } })) };
+    await this.request(":batchUpdate", { requests: [
+      { addSheet: { properties: {
+        sheetId: newSheetId,
+        title: logTab,
+        gridProperties: { rowCount: 1e3, columnCount: 6, frozenRowCount: 1 }
+      } } },
+      { updateCells: {
+        start: { sheetId: newSheetId, rowIndex: 0, columnIndex: 0 },
+        rows: [header],
+        fields: "userEnteredValue,userEnteredFormat"
+      } },
+      { addProtectedRange: { protectedRange: {
+        range: { sheetId: newSheetId },
+        warningOnly: true,
+        description: "Diurus oleh GSI Calculator. Jangan ubah dengan tangan."
+      } } }
+    ] });
+  }
+};
+var append = (sheetId, officer, { action, subject, value = "", reason = "" }) => ({ appendCells: {
+  sheetId,
+  rows: [rowData([(/* @__PURE__ */ new Date()).toISOString(), officer.email, action, subject, value, reason])],
+  fields: "userEnteredValue"
+} });
+async function withAccess(officer, env) {
+  let known = cache2.get(env.SHEETS_SPREADSHEET_ID);
+  if (!known || Date.now() - known.at > cacheMs) {
+    const rows = await new ControlLog(env, false).rows();
+    known = { at: Date.now(), state: rows && currentState(rows) };
+    if (rows) cache2.set(env.SHEETS_SPREADSHEET_ID, known);
+  }
+  if (!known.state && !officer.owner) throw new ApiError(503, "control_missing");
+  const { people, settings } = known.state ?? currentState([]);
+  const role = people.get(officer.email)?.role;
+  if (role === "SEKAT" && !officer.owner) throw new ApiError(403, "officer_blocked");
+  return { ...officer, admin: officer.owner || role === "ADMIN", settings };
+}
+async function adminView(officer, env) {
+  const log = new ControlLog(env, true);
+  let rows = await log.rows();
+  if (!rows) {
+    if (env.GSI_WRITES_ENABLED !== "true") throw new ApiError(503, "control_missing");
+    await log.create();
+    rows = [];
+  }
+  const { people, settings } = currentState(rows);
+  const reasons = new Map(rows.filter((row) => row.action === "BATAL REKOD").map((row) => [row.value, row]));
+  const cancelled = (await new RecordSheet(env, false).cancelled(officer)).map((record) => ({ ...record, reason: reasons.get(record.recordKey)?.reason ?? "" }));
+  return { owners: officer.owners, people: [...people.values()], settings, cancelled, log: rows.slice(-200).reverse() };
+}
+function requiredReason(value) {
+  const reason = clean(value);
+  if (reason.length < 3 || reason.length > 200) throw new ApiError(400, "reason_required");
+  return reason;
+}
+function personEntry(input, officer, people) {
+  const email = sameEmail(clean(input.email));
+  if (email.length > 200 || !new RegExp("^[a-z0-9._+-]+@" + officerDomain.replaceAll(".", "\\.") + "$").test(email)) throw new ApiError(400, "invalid_email");
+  if (officer.owners.includes(email)) throw new ApiError(400, "protected_account");
+  const now = people.get(email)?.role;
+  if (input.action === "addAdmin") return now === "ADMIN" ? null : { action: "ADMIN", subject: email };
+  if (input.action === "removeAdmin") return now === "ADMIN" ? { action: "BUANG ADMIN", subject: email } : null;
+  if (input.action === "unblock") return now === "SEKAT" ? { action: "BUKA SEKATAN", subject: email } : null;
+  return now === "SEKAT" ? null : { action: "SEKAT", subject: email, reason: requiredReason(input.reason) };
+}
+function settingEntry(input, { breeds, min, max }) {
+  if (input.action === "setRange") {
+    const [low, high] = [input.min, input.max].map((value) => Math.round(Number(value) * 100) / 100);
+    if (!parseRange(low + "-" + high)) throw new ApiError(400, "invalid_range");
+    return low === min && high === max ? null : { action: "JULAT GSI", subject: min + "-" + max, value: low + "-" + high, reason: requiredReason(input.reason) };
+  }
+  const name = clean(input.name);
+  if (!name || name.length > 100) throw new ApiError(400, "invalid_breed_name");
+  const known = breeds.find((breed) => breedKey(breed) === breedKey(name));
+  if (input.action === "addBreed") {
+    if (!known && breeds.length >= 200) throw new ApiError(400, "invalid_breed_name");
+    return known ? null : { action: "TAMBAH BAKA", subject: name };
+  }
+  return known ? { action: "BUANG BAKA", subject: known } : null;
+}
+var fieldNames = {
+  date: "tarikh",
+  id: "ID ayam",
+  breed: "baka",
+  age: "umur",
+  location: "ladang",
+  body: "berat badan",
+  left: "testis kiri",
+  right: "testis kanan"
+};
+var personActions = ["addAdmin", "removeAdmin", "block", "unblock"];
+var settingActions = ["setRange", "addBreed", "removeBreed"];
+var recordActions = ["cancelRecord", "restoreRecord", "correctRecord"];
+async function adminAction(input, officer, env) {
+  if (![...personActions, ...settingActions, ...recordActions].includes(input?.action)) throw new ApiError(400, "invalid_action");
+  const log = new ControlLog(env, true);
+  const rows = await log.rows();
+  if (!rows) throw new ApiError(503, "control_missing");
+  const { people, settings } = currentState(rows);
+  const logId = await log.tabId();
+  if (recordActions.includes(input.action)) {
+    if (!recordKeyPattern.test(input.recordKey)) throw new ApiError(400, "invalid_record_key");
+    const sheet = new RecordSheet(env, true);
+    const reason = requiredReason(input.reason);
+    const note = (action, record, value = record.recordKey) => append(logId, officer, {
+      action,
+      subject: [record.id, record.location, record.date].join(" | ").slice(0, 500),
+      value,
+      reason
+    });
+    if (input.action === "correctRecord") {
+      const fixed = validateRecord({ ...input.record, recordKey: input.newKey }, officer);
+      await sheet.correct(input.recordKey, fixed, officer, settings, (old) => {
+        const changed = Object.keys(fieldNames).filter((field) => old[field] !== fixed[field]).map((field) => fieldNames[field] + ": " + old[field] + " \u2192 " + fixed[field]).join("; ");
+        return note("BETULKAN REKOD", old, (old.recordKey + " \u2192 " + fixed.recordKey + "; " + changed).slice(0, 2e3));
+      });
+    } else {
+      await sheet.setCancelled(
+        input.recordKey,
+        input.action === "cancelRecord",
+        officer,
+        (record) => note(input.action === "cancelRecord" ? "BATAL REKOD" : "PULIH REKOD", record)
+      );
+    }
+    return;
+  }
+  const entry = personActions.includes(input.action) ? personEntry(input, officer, people) : settingEntry(input, settings);
+  if (entry) await log.request(":batchUpdate", { requests: [append(logId, officer, entry)] });
+  cache2.delete(env.SHEETS_SPREADSHEET_ID);
+}
+function checkedBreed(breed, breeds) {
+  if (!breeds.length) return breed;
+  const known = breeds.find((item) => breedKey(item) === breedKey(breed));
+  if (!known) throw new ApiError(400, "breed_not_listed");
+  return known;
 }
 
 // farms.mjs
@@ -1551,11 +1785,11 @@ var farmHeaders = [
   "Tarikh Kemas Kini",
   "ID Akaun Pegawai"
 ];
-var newSheetId = 20261223;
-var clean = (value) => typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
-var farmKey = (name) => clean(name).toLowerCase();
+var newSheetId2 = 20261223;
+var clean2 = (value) => typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+var farmKey = (name) => clean2(name).toLowerCase();
 function validateFarm(input, officer) {
-  const [name, owner, phone, premise] = [input?.name, input?.owner, input?.phone, input?.premise].map(clean);
+  const [name, owner, phone, premise] = [input?.name, input?.owner, input?.phone, input?.premise].map(clean2);
   const digits = phone.replace(/\D/g, "");
   if (!name || name.length > 200 || !owner || owner.length > 200 || premise.length > 100 || !/^\+?[\d\s()-]{7,25}$/.test(phone) || digits.length < 7 || digits.length > 15) {
     throw new ApiError(400, "invalid_farm");
@@ -1577,10 +1811,6 @@ var FarmSheet = class extends RecordSheet {
   constructor(env, write) {
     super({ ...env, SHEETS_TAB: farmsTab }, write);
     this.range = "'" + farmsTab + "'!A1:G";
-  }
-  async tabId() {
-    const { sheets } = await this.request("?fields=sheets(properties(sheetId,title,gridProperties(columnCount)))");
-    return sheets?.map((sheet) => sheet.properties).find((properties) => properties.title === farmsTab)?.sheetId;
   }
   // Returns null while the tab has not been created yet.
   async readFarms() {
@@ -1620,17 +1850,17 @@ var FarmSheet = class extends RecordSheet {
       } })) };
       requests.push(
         { addSheet: { properties: {
-          sheetId: newSheetId,
+          sheetId: newSheetId2,
           title: farmsTab,
           gridProperties: { rowCount: 1e3, columnCount: 7, frozenRowCount: 1 }
         } } },
         { updateCells: {
-          start: { sheetId: newSheetId, rowIndex: 0, columnIndex: 0 },
+          start: { sheetId: newSheetId2, rowIndex: 0, columnIndex: 0 },
           rows: [header],
           fields: "userEnteredValue,userEnteredFormat"
         } },
         { updateCells: {
-          start: { sheetId: newSheetId, rowIndex: 1, columnIndex: 0 },
+          start: { sheetId: newSheetId2, rowIndex: 1, columnIndex: 0 },
           rows: [row],
           fields: "userEnteredValue"
         } }
@@ -1650,7 +1880,8 @@ var routes = /* @__PURE__ */ new Map([
   ["/api/me", ["GET"]],
   [recordPath, ["GET", "POST"]],
   [recordPath + ".csv", ["GET"]],
-  ["/api/farms", ["GET", "POST"]]
+  ["/api/farms", ["GET", "POST"]],
+  ["/api/admin", ["GET", "POST"]]
 ]);
 function json(body, status = 200) {
   return Response.json(body, { status });
@@ -1696,12 +1927,25 @@ async function handle(request, env, path, method) {
   if (!authConfigured(env)) throw new ApiError(503, "api_unconfigured");
   if (path === "/api/config") return json({ clientId: env.GOOGLE_CLIENT_ID, domain: officerDomain });
   if (path !== "/api/me" && !sheetsConfigured(env)) throw new ApiError(503, "api_unconfigured");
-  const officer = await verifyOfficer(request, env);
+  const identity = await verifyOfficer(request, env);
+  const officer = sheetsConfigured(env) ? await withAccess(identity, env) : identity;
   if (path === "/api/me") {
-    return json({ name: officer.name, email: officer.email, expiresAt: officer.expiresAt });
+    return json({
+      name: officer.name,
+      email: officer.email,
+      expiresAt: officer.expiresAt,
+      owner: officer.owner,
+      admin: officer.admin,
+      settings: officer.settings
+    });
   }
   const write = method === "POST" || method === "DELETE";
   if (method === "DELETE" || write && env.GSI_WRITES_ENABLED !== "true") throw new ApiError(403, "writes_disabled");
+  if (path === "/api/admin") {
+    if (!officer.owner) throw new ApiError(403, "owner_only");
+    if (write) await adminAction(await readBody(request), officer, env);
+    return json(await adminView(officer, env));
+  }
   if (path === "/api/farms") {
     const farms = new FarmSheet(env, write);
     if (!write) return json({ farms: await farms.list(officer) });
@@ -1709,7 +1953,9 @@ async function handle(request, env, path, method) {
   }
   const sheet = new RecordSheet(env, write);
   if (method === "POST") {
-    const result = await sheet.save(validateRecord(await readBody(request), officer), officer);
+    const record = validateRecord(await readBody(request), officer, officer.settings);
+    record.breed = checkedBreed(record.breed, officer.settings.breeds);
+    const result = await sheet.save(record, officer);
     return json({ record: result.record }, result.created ? 201 : 200);
   }
   const records = await sheet.list(officer);
@@ -1722,7 +1968,7 @@ async function handle(request, env, path, method) {
       }
     });
   }
-  return json({ records });
+  return json({ records, settings: officer.settings });
 }
 var index_default = {
   async fetch(request, env) {
@@ -1730,6 +1976,9 @@ var index_default = {
     const headers = {
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+      "Referrer-Policy": "no-referrer",
+      "Strict-Transport-Security": "max-age=31536000",
       Vary: "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
     };
     if (origin && origin === env.APP_ORIGIN) headers["Access-Control-Allow-Origin"] = origin;

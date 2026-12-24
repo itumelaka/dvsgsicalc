@@ -1,4 +1,4 @@
-import { category, measures, numberInput } from './record.mjs';
+import { category, defaultRange, measures, numberInput } from './record.mjs';
 
 const clean = name => String(name ?? '').trim().replace(/\s+/g, ' ');
 // "Ladang A" and " ladang  a" are the same farm.
@@ -25,7 +25,13 @@ export function gsiOf(record) {
   return measures(record.body, record.left, record.right)?.gsi ?? numberInput(record.gsi);
 }
 
-export function farmSummary(records) {
+// A saved record keeps the category it was given, even after the reference range changes.
+export function rangeKey(record, range = defaultRange) {
+  const label = /^(BAWAH|DALAM|ATAS) JULAT/.test(record.category) ? record.category : category(gsiOf(record), range);
+  return label.startsWith('BAWAH') ? 'below' : label.startsWith('DALAM') ? 'within' : 'above';
+}
+
+export function farmSummary(records, range = defaultRange) {
   const farms = new Map();
   for (const record of records) {
     const key = farmKey(record.location);
@@ -36,8 +42,7 @@ export function farmSummary(records) {
     if (!Number.isFinite(gsi)) continue;
     row.valid += 1;
     row.sum += gsi;
-    const label = category(gsi);
-    row[label.startsWith('BAWAH') ? 'below' : label.startsWith('DALAM') ? 'within' : 'above'] += 1;
+    row[rangeKey(record, range)] += 1;
   }
   return [...farms.values()].map(({ sum, valid, ...row }) => ({ ...row, average: valid ? sum / valid : null }))
     .sort((a, b) => a.farm.localeCompare(b.farm, 'ms', { numeric: true }));

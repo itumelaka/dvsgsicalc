@@ -23,16 +23,18 @@ export function measures(body, left, right) {
   return { b, l, r, total, gsi: total / b * 100 };
 }
 
-export function category(gsi) {
-  if (gsi < 0.3) return 'BAWAH JULAT RUJUKAN';
-  return gsi <= 1.1 ? 'DALAM JULAT RUJUKAN' : 'ATAS JULAT RUJUKAN';
+export const defaultRange = { min: 0.3, max: 1.1 };
+
+export function category(gsi, { min, max } = defaultRange) {
+  if (gsi < min) return 'BAWAH JULAT RUJUKAN';
+  return gsi <= max ? 'DALAM JULAT RUJUKAN' : 'ATAS JULAT RUJUKAN';
 }
 
 // Two decimals normally; add decimals only when rounding would contradict the category.
-export function formatGsi(gsi) {
+export function formatGsi(gsi, range = defaultRange) {
   for (let digits = 2; digits < 8; digits += 1) {
     const text = gsi.toFixed(digits);
-    if (category(Number(text)) === category(gsi)) return text;
+    if (category(Number(text), range) === category(gsi, range)) return text;
   }
   return String(gsi);
 }

@@ -11,7 +11,7 @@ const sheetsScope = 'https://www.googleapis.com/auth/spreadsheets';
 const cachedByScope = new Map();
 
 // Gmail ignores dots in the name, so both spellings are the same account.
-function sameEmail(value) {
+export function sameEmail(value) {
   const email = value.trim().toLowerCase();
   return email.endsWith('@gmail.com') ? email.slice(0, -10).replaceAll('.', '') + '@gmail.com' : email;
 }
@@ -43,10 +43,11 @@ export async function verifyOfficer(request, env) {
     throw new ApiError(401, 'invalid_login');
   }
   const email = typeof payload.email === 'string' ? sameEmail(payload.email) : '';
-  const admin = emails(env.GSI_ADMIN_EMAILS).includes(email);
+  const owners = emails(env.GSI_ADMIN_EMAILS);
+  const owner = owners.includes(email);
   const dvsAccount = payload.hd === officerDomain && /^[^@\s]+@dvs\.gov\.my$/.test(email);
-  // The only accounts outside DVS are Gmail addresses named one by one as admin.
-  const namedGmail = admin && payload.hd === undefined && /^[^@\s]+@gmail\.com$/.test(email);
+  // The only accounts outside DVS are Gmail addresses named one by one as owner.
+  const namedGmail = owner && payload.hd === undefined && /^[^@\s]+@gmail\.com$/.test(email);
   if (payload.email_verified !== true || !(dvsAccount || namedGmail)) {
     throw new ApiError(403, 'dvs_account_required');
   }
@@ -60,7 +61,9 @@ export async function verifyOfficer(request, env) {
     email,
     name: name || email,
     expiresAt: payload.exp * 1000,
-    admin,
+    owner,
+    owners,
+    admin: owner,
   };
 }
 

@@ -1,5 +1,6 @@
 import { recordsCsv } from '../record.mjs';
 import { officerDomain, verifyOfficer } from './auth.mjs';
+import { adminAction, adminView, checkedBreed, withAccess } from './control.mjs';
 import { ApiError } from './errors.mjs';
 import { FarmSheet, validateFarm } from './farms.mjs';
 import { RecordSheet, recordKeyPattern, sheetsDiagnostics, sheetsFailure, validateRecord } from './sheets.mjs';
@@ -13,6 +14,7 @@ const routes = new Map([
   [recordPath, ['GET', 'POST']],
   [recordPath + '.csv', ['GET']],
   ['/api/farms', ['GET', 'POST']],
+  ['/api/admin', ['GET', 'POST']],
 ]);
 
 function json(body, status = 200) {
@@ -65,14 +67,21 @@ async function handle(request, env, path, method) {
   if (path === '/api/config') return json({ clientId: env.GOOGLE_CLIENT_ID, domain: officerDomain });
   if (path !== '/api/me' && !sheetsConfigured(env)) throw new ApiError(503, 'api_unconfigured');
 
-  const officer = await verifyOfficer(request, env);
+  const identity = await verifyOfficer(request, env);
+  const officer = sheetsConfigured(env) ? await withAccess(identity, env) : identity;
   if (path === '/api/me') {
-    return json({ name: officer.name, email: officer.email, expiresAt: officer.expiresAt });
+    return json({ name: officer.name, email: officer.email, expiresAt: officer.expiresAt,
+      owner: officer.owner, admin: officer.admin, settings: officer.settings });
   }
 
   const write = method === 'POST' || method === 'DELETE';
   // Cloud deletion stays closed whatever GSI_WRITES_ENABLED says.
   if (method === 'DELETE' || (write && env.GSI_WRITES_ENABLED !== 'true')) throw new ApiError(403, 'writes_disabled');
+  if (path === '/api/admin') {
+    if (!officer.owner) throw new ApiError(403, 'owner_only');
+    if (write) await adminAction(await readBody(request), officer, env);
+    return json(await adminView(officer, env));
+  }
   if (path === '/api/farms') {
     const farms = new FarmSheet(env, write);
     if (!write) return json({ farms: await farms.list(officer) });
@@ -80,7 +89,9 @@ async function handle(request, env, path, method) {
   }
   const sheet = new RecordSheet(env, write);
   if (method === 'POST') {
-    const result = await sheet.save(validateRecord(await readBody(request), officer), officer);
+    const record = validateRecord(await readBody(request), officer, officer.settings);
+    record.breed = checkedBreed(record.breed, officer.settings.breeds);
+    const result = await sheet.save(record, officer);
     return json({ record: result.record }, result.created ? 201 : 200);
   }
 
@@ -94,7 +105,7 @@ async function handle(request, env, path, method) {
       },
     });
   }
-  return json({ records });
+  return json({ records, settings: officer.settings });
 }
 
 export default {
@@ -103,6 +114,9 @@ export default {
     const headers = {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+      'Referrer-Policy': 'no-referrer',
+      'Strict-Transport-Security': 'max-age=31536000',
       Vary: 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers',
     };
     if (origin && origin === env.APP_ORIGIN) headers['Access-Control-Allow-Origin'] = origin;

@@ -1,5 +1,5 @@
-import { category, formatGsi } from './record.mjs';
-import { farmSummary, gsiOf } from './farms.mjs';
+import { defaultRange, formatGsi } from './record.mjs';
+import { farmSummary, gsiOf, rangeKey } from './farms.mjs';
 
 // 3D bars drawn as SVG. The front face carries the true length; depth is decoration and hides nothing.
 const depth = 8;
@@ -41,18 +41,18 @@ function limit(svg, x1, y1, x2, y2) {
   svg.append(node('line', { x1, y1, x2, y2, stroke: soft, 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
 }
 
-const scaleTop = values => Math.max(1.3, Math.ceil(Math.max(...values) * 11.5) / 10);
+const scaleTop = (values, limits) => Math.max(limits.max * 1.18, Math.ceil(Math.max(...values) * 11.5) / 10);
 
-export function averageChart(records, width) {
+export function averageChart(records, width, limits = defaultRange) {
   const farms = farmSummary(records).filter(farm => farm.average != null);
   const row = 50;
   const plot = width - 62;
   const height = farms.length * row + 34;
-  const top = scaleTop(farms.map(farm => farm.average));
+  const top = scaleTop(farms.map(farm => farm.average), limits);
   const at = value => value / top * plot;
   const svg = canvas(width, height, 'Purata GSI setiap ladang');
   const base = farms.length * row + 6;
-  svg.append(node('rect', { x: at(.3), y: 4, width: at(1.1) - at(.3), height: base - 4, fill: '#1a9a68', opacity: .11 }));
+  svg.append(node('rect', { x: at(limits.min), y: 4, width: at(limits.max) - at(limits.min), height: base - 4, fill: '#1a9a68', opacity: .11 }));
   svg.append(node('line', { x1: .5, y1: 4, x2: .5, y2: base, stroke: '#b9c5e0' }));
   const texts = [];
   farms.forEach((farm, index) => {
@@ -62,7 +62,7 @@ export function averageChart(records, width) {
       tip: `${farm.farm}: purata GSI ${farm.average.toFixed(2)}%, ${farm.count} ekor` }));
     texts.push(label(farm.average.toFixed(2) + '%', at(farm.average) + depth + 6, y + 13, halo));
   });
-  for (const value of [.3, 1.1]) {
+  for (const value of [limits.min, limits.max]) {
     limit(svg, at(value), 4, at(value), base);
     svg.append(label(value.toFixed(2) + '%', at(value), base + 18, { fill: soft, 'text-anchor': 'middle', 'font-size': 11 }));
   }
@@ -100,7 +100,7 @@ function sortedBirds(records) {
     .sort((a, b) => String(a.record.date).localeCompare(String(b.record.date)) || String(a.record.id).localeCompare(String(b.record.id), 'ms', { numeric: true }));
 }
 
-function birdChart(birds, width, top) {
+function birdChart(birds, width, top, limits) {
   const texts = [];
   const left = 44;
   const slot = Math.min(100, Math.max(40, (width - left - 14) / Math.max(birds.length, 1)));
@@ -109,22 +109,22 @@ function birdChart(birds, width, top) {
   const base = high + 24;
   const at = value => base - value / top * high;
   const svg = canvas(wide, base + 62, 'GSI setiap ayam');
-  svg.append(node('rect', { x: left, y: at(1.1), width: wide - left, height: at(.3) - at(1.1), fill: '#1a9a68', opacity: .11 }));
+  svg.append(node('rect', { x: left, y: at(limits.max), width: wide - left, height: at(limits.min) - at(limits.max), fill: '#1a9a68', opacity: .11 }));
   svg.append(node('line', { x1: left, y1: base + .5, x2: wide, y2: base + .5, stroke: '#b9c5e0' }));
-  for (const value of [0, .3, 1.1]) svg.append(label(value ? value.toFixed(2) + '%' : '0', left - 6, at(value) + 4, { fill: soft, 'text-anchor': 'end', 'font-size': 11 }));
+  for (const value of [0, limits.min, limits.max]) svg.append(label(value ? value.toFixed(2) + '%' : '0', left - 6, at(value) + 4, { fill: soft, 'text-anchor': 'end', 'font-size': 11 }));
   birds.forEach(({ record, gsi }, index) => {
-    const name = category(gsi);
-    const range = ranges[name.startsWith('BAWAH') ? 0 : name.startsWith('DALAM') ? 1 : 2];
+    const key = rangeKey(record, limits);
+    const range = ranges.find(item => item.key === key);
     const bar = Math.min(24, slot - 14);
     const x = left + index * slot + (slot - bar - depth) / 2;
     svg.append(block(x, at(gsi), bar, Math.max(1, base - at(gsi)), range.faces, { grow: 'y', order: index,
-      tip: `${record.id} · ${record.date}: GSI ${formatGsi(gsi)}%, ${range.name.toLowerCase()}` }));
+      tip: `${record.id} · ${record.date}: GSI ${formatGsi(gsi, limits)}%, ${range.name.toLowerCase()}` }));
     texts.push(label(gsi.toFixed(2), x + bar / 2 + 3, at(gsi) - depth - 5, { 'text-anchor': 'middle', 'font-size': 11, ...halo }));
     const foot = label(shorten(String(record.id), 76), x + bar / 2 + 4, base + 14, { 'text-anchor': 'end', 'font-size': 11, 'font-weight': 600 });
     foot.setAttribute('transform', `rotate(-40 ${x + bar / 2 + 4} ${base + 14})`);
     svg.append(foot);
   });
-  for (const value of [.3, 1.1]) limit(svg, left, at(value), wide, at(value));
+  for (const value of [limits.min, limits.max]) limit(svg, left, at(value), wide, at(value));
   svg.append(...texts);
   return svg;
 }
@@ -163,7 +163,8 @@ function figure(title, note, svgs, withLegend) {
 
 // One farm: every bird. Several farms: compare them.
 // On paper nothing scrolls, so a large flock continues on further rows.
-export function drawCharts(target, records, width, { columns = 1, paper = false } = {}) {
+export function drawCharts(target, records, width, { columns = 1, paper = false, limits = defaultRange } = {}) {
+  const band = `${limits.min.toFixed(2)}%–${limits.max.toFixed(2)}%`;
   const farms = farmSummary(records);
   const usable = farms.some(farm => farm.average != null);
   if (!usable) {
@@ -173,19 +174,19 @@ export function drawCharts(target, records, width, { columns = 1, paper = false 
   if (farms.length === 1) {
     const farm = farms[0];
     const birds = sortedBirds(records);
-    const top = scaleTop(birds.map(bird => bird.gsi));
+    const top = scaleTop(birds.map(bird => bird.gsi), limits);
     const size = paper ? 14 : birds.length;
     const rows = Array.from({ length: Math.ceil(birds.length / size) }, (_, index) => birds.slice(index * size, (index + 1) * size));
     const wider = !paper && 58 + birds.length * 40 > width - 32;
     target.replaceChildren(figure('GSI setiap ayam — ' + farm.farm,
-      `Purata ${farm.average.toFixed(2)}% daripada ${farm.count} ekor. Jalur hijau ialah julat rujukan 0.30%–1.10%.${wider ? ' Leret graf ke sisi untuk melihat semua.' : ''}`,
-      rows.map(row => birdChart(row, width - 32, top)), true));
+      `Purata ${farm.average.toFixed(2)}% daripada ${farm.count} ekor. Jalur hijau ialah julat rujukan ${band}.${wider ? ' Leret graf ke sisi untuk melihat semua.' : ''}`,
+      rows.map(row => birdChart(row, width - 32, top, limits)), true));
     target.classList.add('single');
     return;
   }
   const each = columns > 1 ? Math.floor((width - 24) / 2) : width;
   target.classList.remove('single');
   target.replaceChildren(
-    figure('Purata GSI setiap ladang', 'Jalur hijau ialah julat rujukan 0.30%–1.10%.', averageChart(records, each - 32), false),
+    figure('Purata GSI setiap ladang', `Jalur hijau ialah julat rujukan ${band}.`, averageChart(records, each - 32, limits), false),
     figure('Bilangan ayam ikut julat', 'Nombor di hujung ialah jumlah ayam.', rangeChart(records, each - 32), true));
 }

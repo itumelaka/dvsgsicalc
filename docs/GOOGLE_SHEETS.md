@@ -7,6 +7,7 @@
 - Tab: **Rekod GSI**.
 - Lajur A:M (13 medan asal): Tarikh Pemeriksaan, ID Ayam, Baka, Umur (Bulan), Nama Pegawai, Lokasi / Ladang, Berat Badan (g), Testis Kiri (g), Testis Kanan (g), Jumlah Testis (g), GSI (%), Kategori GSI, Tarikh Rekod.
 - Tab **Ladang** (A:G): Nama Ladang, Nama Pemilik, No. Telefon, ID Premis, Dikemas Kini Oleh, Tarikh Kemas Kini, ID Akaun Pegawai. Satu baris bagi setiap ladang untuk setiap pegawai; simpanan semula mengemas kini baris yang sama. Jangan ubah tajuk lajur.
+- Tab **Log Admin** (A:F): Tarikh, Oleh, Tindakan, Perkara, Nilai, Sebab. Ini sumber tunggal bagi senarai admin, sekatan, julat GSI dan senarai baka; baris terkini bagi setiap perkara yang berkuat kuasa. Jangan ubah, susun atau padam tab ini. Jika hilang, hanya admin utama boleh log masuk sehingga tab dipulihkan melalui File → Version history.
 - Lajur N:P: ID Rekod API, ID Akaun Pegawai, Status Rekod API. Disediakan untuk pengenalpastian, hak rekod dan audit.
 - **Jangan** cipta spreadsheet staging, tukar ID spreadsheet atau padam rekod sebenar untuk pengujian.
 
