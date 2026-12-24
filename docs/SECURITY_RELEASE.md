@@ -20,7 +20,7 @@
 - **Kebergantungan:** `npm audit` dalam `worker/` bersih pada 24 Disember 2026.
 
 ## Risiko dan pemerhatian
-1. **Source dan deployment:** Diselaraskan pada 24 Disember 2026. `worker/release/dvs-gsi-api.js` dalam `main` sama dengan versi live `5569d462`. Versi sebelumnya, `6ad57410`, kekal dalam Cloudflare untuk rollback.
+1. **Source dan deployment:** Diselaraskan pada 24 Disember 2026. `worker/release/dvs-gsi-api.js` dalam `main` sama dengan versi live `83cb998b`. Versi sebelumnya, `5569d462`, kekal dalam Cloudflare untuk rollback.
 2. **Credential jangka panjang:** Private key Service Account perlu dikendalikan secara sulit; pertimbangkan rancangan key rotation terkawal dan kebenaran minimum, bukan memutar kunci tanpa rollback.
 3. **Polisi dan peranan:** Semak senarai admin yang dibenarkan dan keperluan perkongsian rasmi; jangan andaikan semua akaun `@dvs.gov.my` mempunyai kelulusan penggunaan organisasi.
 4. **Data setempat:** Aplikasi tidak lagi menyimpan rekod dalam pelayar (sejak 23 Disember 2026). Rekod peranti lama, jika ada, tidak dipadam secara automatik. Fail CSV eksport masih boleh mendedahkan data di peranti berkongsi; laporkan kepada pentadbir jika peranti/akaun hilang.

@@ -1,6 +1,6 @@
 # Changelog — DVS GSI Calculator
 
-## 24 Disember 2026 (v22 + API admin)
+## 24 Disember 2026 (v22 + API 83cb998b)
 - **Urus Sistem** untuk admin utama: lantik atau buang admin, sekat pegawai, betulkan, batalkan atau pulihkan rekod, tukar julat GSI, urus senarai baka dan lihat log.
 - Tab baharu `Log Admin` dalam Google Sheets menyimpan setiap perubahan: tarikh, oleh siapa, tindakan dan sebab. Baris hanya ditambah, tidak diubah.
 - Pembetulan rekod menambah baris baharu; bacaan asal kekal dalam Sheets. Kategori rekod lama tidak berubah apabila julat ditukar.
