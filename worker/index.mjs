@@ -1,6 +1,6 @@
 import { recordsCsv } from '../record.mjs';
 import { officerDomain, verifyOfficer } from './auth.mjs';
-import { adminAction, adminView, checkedBreed, withAccess } from './control.mjs';
+import { adminAction, adminView, checkedBreed, rememberOfficer, withAccess } from './control.mjs';
 import { ApiError } from './errors.mjs';
 import { FarmSheet, validateFarm } from './farms.mjs';
 import { slowDown } from './limits.mjs';
@@ -72,6 +72,7 @@ async function handle(request, env, path, method) {
   slowDown(identity.sub);
   const officer = sheetsConfigured(env) ? await withAccess(identity, env) : identity;
   if (path === '/api/me') {
+    if (sheetsConfigured(env)) await rememberOfficer(officer, env);
     return json({ name: officer.name, email: officer.email, expiresAt: officer.expiresAt,
       owner: officer.owner, admin: officer.admin, settings: officer.settings });
   }

@@ -1,7 +1,7 @@
 # Manual Penggunaan — DVS GSI Calculator 3D
 
 **Alamat:** https://itumelaka.github.io/dvsgsicalc/  
-**Kemas kini:** 24 Disember 2026 — Versi 23.
+**Kemas kini:** 24 Disember 2026 — Versi 24.
 
 **Versi bergambar:** [Manual-GSI-Calculator.pdf](Manual-GSI-Calculator.pdf) · **Slaid latihan:** [Slaid-GSI-Calculator.pptx](Slaid-GSI-Calculator.pptx)
 
@@ -55,7 +55,7 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 ## 6. Urus Sistem (admin utama sahaja)
 Tekan **Urus Sistem** di atas halaman. Butang ini hanya dipaparkan kepada admin utama.
 
-- **Pengguna:** taip e-mel `@dvs.gov.my` untuk melantik admin atau menyekat pegawai. Admin yang dilantik boleh melihat semua rekod, tetapi tidak boleh membuka Urus Sistem. Perubahan berkuat kuasa dalam masa 30 saat.
+- **Pengguna:** taip e-mel `@dvs.gov.my` untuk melantik admin. Untuk menyekat, pilih pegawai daripada senarai (pegawai yang pernah log masuk) atau pilih **E-mel lain**. Admin yang dilantik boleh melihat semua rekod, tetapi tidak boleh membuka Urus Sistem. Perubahan berkuat kuasa dalam masa 30 saat.
 - **Rekod:** cari rekod, kemudian tekan **Betulkan** atau **Batalkan** dan tulis sebabnya. Rekod batal boleh dipulihkan.
 - **Tetapan:** tukar julat GSI untuk rekod baharu dan urus senarai baka. Jika senarai baka kosong, pegawai menaip baka sendiri.
 - **Log:** 200 perubahan terkini. Log penuh berada dalam tab `Log Admin`; jangan ubah tab itu dengan tangan.

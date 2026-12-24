@@ -8,6 +8,7 @@ export const logHeaders = ['Tarikh', 'Oleh', 'Tindakan', 'Perkara', 'Nilai', 'Se
 const newSheetId = 20261224;
 const cacheMs = 30000;
 const cache = new Map();
+const firstLogin = 'LOG MASUK PERTAMA';
 
 export const forgetControl = () => cache.clear();
 const clean = value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
@@ -22,15 +23,17 @@ function parseRange(text) {
 export function currentState(rows) {
   const people = new Map();
   const breeds = new Map();
+  const officers = new Map();
   let range = defaultRange;
   for (const { at, by, action, subject, value, reason } of rows) {
     if (action === 'ADMIN' || action === 'SEKAT') people.set(sameEmail(subject), { email: sameEmail(subject), role: action, by, at, reason });
     else if (action === 'BUANG ADMIN' || action === 'BUKA SEKATAN') people.delete(sameEmail(subject));
+    else if (action === firstLogin) officers.set(sameEmail(subject), { email: sameEmail(subject), name: clean(value) });
     else if (action === 'JULAT GSI') range = parseRange(value) ?? range;
     else if (action === 'TAMBAH BAKA') breeds.set(breedKey(subject), clean(subject));
     else if (action === 'BUANG BAKA') breeds.delete(breedKey(subject));
   }
-  return { people, settings: { ...range, breeds: [...breeds.values()].sort((a, b) => a.localeCompare(b, 'ms')) } };
+  return { people, officers, settings: { ...range, breeds: [...breeds.values()].sort((a, b) => a.localeCompare(b, 'ms')) } };
 }
 
 class ControlLog extends RecordSheet {
@@ -94,6 +97,20 @@ export async function withAccess(officer, env) {
   return { ...officer, admin: officer.owner || role === 'ADMIN', settings };
 }
 
+// Keeps a list of officers to choose from. Runs once per officer and never stops a sign-in.
+export async function rememberOfficer(officer, env) {
+  const state = cache.get(env.SHEETS_SPREADSHEET_ID)?.state;
+  if (!state || officer.owner || state.officers.has(officer.email) || env.GSI_WRITES_ENABLED !== 'true') return;
+  try {
+    const log = new ControlLog(env, true);
+    const sheetId = await log.tabId();
+    if (sheetId === undefined) return;
+    const entry = { action: firstLogin, subject: officer.email, value: officer.name };
+    await log.request(':batchUpdate', { requests: [append(sheetId, officer, entry)] });
+    state.officers.set(officer.email, { email: officer.email, name: officer.name });
+  } catch { /* The next sign-in tries again. */ }
+}
+
 export async function adminView(officer, env) {
   const log = new ControlLog(env, true);
   let rows = await log.rows();
@@ -102,11 +119,13 @@ export async function adminView(officer, env) {
     await log.create();
     rows = [];
   }
-  const { people, settings } = currentState(rows);
+  const { people, officers, settings } = currentState(rows);
   const reasons = new Map(rows.filter(row => row.action === 'BATAL REKOD').map(row => [row.value, row]));
   const cancelled = (await new RecordSheet(env, false).cancelled(officer))
     .map(record => ({ ...record, reason: reasons.get(record.recordKey)?.reason ?? '' }));
-  return { owners: officer.owners, people: [...people.values()], settings, cancelled, log: rows.slice(-200).reverse() };
+  return { owners: officer.owners, people: [...people.values()], settings, cancelled,
+    officers: [...officers.values()].sort((a, b) => a.name.localeCompare(b.name, 'ms')),
+    log: rows.filter(row => row.action !== firstLogin).slice(-200).reverse() };
 }
 
 function requiredReason(value) {

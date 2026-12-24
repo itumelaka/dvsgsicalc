@@ -3,7 +3,7 @@
 .admin-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}
 .admin-tabs button{padding:12px 6px;border:0;border-radius:14px;background:#e4eafa;color:#1b326b;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .admin-tabs button[aria-selected=true]{background:#1e3785;color:#fff}.admin-tabs button:focus-visible{outline:3px solid #d90036;outline-offset:2px}
-.admin-add{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.admin-add>div{flex:1 1 150px;min-width:0}.admin-add .btn{padding:13px 16px}
+.admin-add{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.admin-add>div{flex:1 1 150px;min-width:0}#blockPick:not([hidden])+input{margin-top:8px}.admin-add .btn{padding:13px 16px}
 .admin-list{list-style:none;margin:10px 0 0;padding:0}.admin-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid #d8e1f2}
 .admin-list span{min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:700}.admin-list small{display:block;margin-top:2px;font-size:12px;font-weight:500;line-height:1.45;color:#55658f}
 .admin-list .btn{flex:none;padding:9px 12px;font-size:12px;border-radius:11px;box-shadow:0 4px 0 #142d74}.admin-list .btn.red{box-shadow:0 4px 0 #8e1134}.admin-list .acts{display:flex;gap:8px;flex:none}

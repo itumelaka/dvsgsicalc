@@ -7,7 +7,7 @@
 - Tab: **Rekod GSI**.
 - Lajur A:M (13 medan asal): Tarikh Pemeriksaan, ID Ayam, Baka, Umur (Bulan), Nama Pegawai, Lokasi / Ladang, Berat Badan (g), Testis Kiri (g), Testis Kanan (g), Jumlah Testis (g), GSI (%), Kategori GSI, Tarikh Rekod.
 - Tab **Ladang** (A:G): Nama Ladang, Nama Pemilik, No. Telefon, ID Premis, Dikemas Kini Oleh, Tarikh Kemas Kini, ID Akaun Pegawai. Satu baris bagi setiap ladang untuk setiap pegawai; simpanan semula mengemas kini baris yang sama. Jangan ubah tajuk lajur.
-- Tab **Log Admin** (A:F): Tarikh, Oleh, Tindakan, Perkara, Nilai, Sebab. Ini sumber tunggal bagi senarai admin, sekatan, julat GSI dan senarai baka; baris terkini bagi setiap perkara yang berkuat kuasa. Jangan ubah, susun atau padam tab ini. Jika hilang, hanya admin utama boleh log masuk sehingga tab dipulihkan melalui File → Version history.
+- Tab **Log Admin** (A:F): Tarikh, Oleh, Tindakan, Perkara, Nilai, Sebab. Ini sumber tunggal bagi senarai admin, sekatan, julat GSI, senarai baka dan pegawai yang pernah log masuk; baris terkini bagi setiap perkara yang berkuat kuasa. Jangan ubah, susun atau padam tab ini. Jika hilang, hanya admin utama boleh log masuk sehingga tab dipulihkan melalui File → Version history.
 - Lajur N:P: ID Rekod API, ID Akaun Pegawai, Status Rekod API. Disediakan untuk pengenalpastian, hak rekod dan audit.
 - **Jangan** cipta spreadsheet staging, tukar ID spreadsheet atau padam rekod sebenar untuk pengujian.
 
@@ -31,7 +31,7 @@ Sebelum pembetulan, Google Sheets API memulangkan `403 PERMISSION_DENIED` walaup
 - `GSI_WRITES_ENABLED`: `true` untuk POST dalam Worker production; DELETE mempunyai sekatan berasingan dalam bundle LIVE.
 
 ## Peraturan operasi
-- Jangan beri perkongsian `Anyone with the link`; kekalkan spreadsheet Restricted.
+- Jangan beri perkongsian `Anyone with the link`; kekalkan spreadsheet Restricted. Pegawai tidak memerlukan akses Sheet untuk menggunakan aplikasi. Tetapan *Allow editors to change permissions and share* dimatikan.
 - Jangan tampal Google ID token, kunci Service Account, URL permintaan bercredential atau data sebenar dalam isu GitHub awam.
 - Jangan tukar kunci, perkongsian atau Worker production tanpa sebab dan pelan rollback.
 - Kejayaan bacaan **tidak** membuktikan setiap jenis simpanan; pengesahan yang direkod pada checkpoint ialah satu rekod sebenar.

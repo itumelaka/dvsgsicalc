@@ -187,7 +187,8 @@ test('signed-in officer, strict Workspace domain, signature, audience, expiry, a
   }
   const settings = { ...env, GSI_ALLOWED_EMAILS: 'other@dvs.gov.my' };
   assert.equal((await request('/api/me', { token, settings })).status, 403);
-  assert.equal(sheetRequests, 0);
+  assert.equal(appendBatches, 0);
+  assert.equal(values.length, 1);
 });
 
 test('only a Gmail address named as admin can sign in from outside DVS', async () => {

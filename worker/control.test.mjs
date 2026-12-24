@@ -94,7 +94,7 @@ test('only owners reach the admin route, including appointed admins', async () =
   }
   assert.equal((await call('admin')).status, 401);
   assert.equal((await call('admin', owner, { action: 'addBreed', name: 'X' }, { ...env, GSI_WRITES_ENABLED: 'false' })).status, 403);
-  assert.equal(log().length, 2);
+  assert.deepEqual(log().slice(1).map(row => row[2]).filter(action => action !== 'LOG MASUK PERTAMA'), ['ADMIN']);
 });
 
 test('admin sees all records until removed; officers see their own', async () => {
@@ -205,6 +205,25 @@ test('one account sending too much is slowed down without affecting others', asy
   for (let index = 0; index < 62; index += 1) replies.push((await call('me', ali)).status);
   assert.deepEqual([replies[0], replies[59], replies[60]], [200, 200, 429]);
   assert.equal((await call('me', siti)).status, 200);
+});
+
+test('officers are listed once after their first sign-in, and the list never blocks a sign-in', async () => {
+  await call('admin', owner);
+  await call('me', owner);
+  await call('me', ali);
+  await call('me', ali);
+  forgetControl();
+  await call('me', ali);
+  const view = await call('admin', owner);
+  assert.deepEqual(view.officers, [{ email: 'ali@dvs.gov.my', name: 'ali' }]);
+  assert.equal(view.log.length, 0);
+  assert.equal(log().length, 2);
+  beforeWrite = () => { throw new Error('Sheets is down'); };
+  assert.equal((await call('me', siti)).status, 200);
+  beforeWrite = null;
+  assert.equal((await call('me', siti)).status, 200);
+  assert.equal((await call('admin', owner)).officers.length, 2);
+  assert.equal((await call('me', siti)).officers, undefined);
 });
 
 test('the latest log row wins and unknown rows are ignored', () => {

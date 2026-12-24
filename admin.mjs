@@ -115,8 +115,24 @@ export function adminPage({ request, records, done, changed }) {
     $('recordMore').textContent = found.length > 30 ? `Menunjukkan 30 daripada ${found.length} rekod. Taip carian untuk kecilkan senarai.` : '';
   }
 
+  // Officers who have signed in before; anyone else is typed after choosing "E-mel lain".
+  function drawOfficers({ owners, people, officers = [] }) {
+    const hidden = new Set([...owners, ...people.filter(person => person.role === 'SEKAT').map(person => person.email)]);
+    const list = officers.filter(officer => !hidden.has(officer.email));
+    $('blockPick').replaceChildren(new Option('Pilih pegawai', ''),
+      ...list.map(({ name, email }) => new Option(name && name !== email ? name + ' (' + email + ')' : email, email)), new Option('E-mel lain…', 'lain'));
+    $('blockPick').hidden = !list.length;
+    $('blockEmail').value = '';
+    showOther();
+  }
+
+  function showOther() {
+    $('blockEmail').hidden = !$('blockPick').hidden && $('blockPick').value !== 'lain';
+  }
+
   function draw() {
     const { owners, people, settings, cancelled, log } = view;
+    drawOfficers(view);
     const admins = people.filter(person => person.role === 'ADMIN');
     const blocked = people.filter(person => person.role === 'SEKAT');
     fill($('adminPeople'), [
@@ -153,10 +169,13 @@ export function adminPage({ request, records, done, changed }) {
   };
   const people = {
     addAdmin: add('adminEmail', email => act({ action: 'addAdmin', email }, 'Admin ditambah')),
-    blockOfficer: add('blockEmail', async email => {
+    async blockOfficer() {
+      const field = $('blockEmail').hidden ? $('blockPick') : $('blockEmail');
+      const email = field.value.trim();
+      if (!email) return field.focus();
       const answer = await askFor({ title: 'Sekat pegawai?', yes: 'Sekat', text: email + ' tidak boleh log masuk, menyimpan atau melihat rekod sehingga sekatan dibuka. Rekod lamanya kekal.' });
-      return answer && act({ action: 'block', email, reason: answer.reason }, 'Pegawai disekat');
-    }),
+      if (answer) await act({ action: 'block', email, reason: answer.reason }, 'Pegawai disekat');
+    },
     addBreed: add('breedName', name => act({ action: 'addBreed', name }, 'Baka ditambah')),
     async saveRange() {
       const [min, max] = [$('rangeMin').value, $('rangeMax').value];
@@ -167,6 +186,10 @@ export function adminPage({ request, records, done, changed }) {
   for (const [id, action] of Object.entries(people)) $(id).addEventListener('click', action);
   for (const [field, id] of [['adminEmail', 'addAdmin'], ['blockEmail', 'blockOfficer'], ['breedName', 'addBreed']]) $(field).addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing) $(id).click();
+  });
+  $('blockPick').addEventListener('change', () => {
+    showOther();
+    if (!$('blockEmail').hidden) $('blockEmail').focus();
   });
   $('recordSearch').addEventListener('input', drawRecords);
   $('adminTabs').addEventListener('click', event => { if (event.target.dataset.tab) choose(event.target.dataset.tab); });
@@ -193,7 +216,7 @@ export function adminPage({ request, records, done, changed }) {
     clear() {
       view = null;
       if ($('adminForm').open) $('adminForm').close();
-      for (const id of ['adminPeople', 'blockedPeople', 'breedNames', 'adminRecords', 'cancelledRecords', 'adminLog']) $(id).replaceChildren();
+      for (const id of ['adminPeople', 'blockPick', 'blockedPeople', 'breedNames', 'adminRecords', 'cancelledRecords', 'adminLog']) $(id).replaceChildren();
       for (const id of ['adminEmail', 'blockEmail', 'breedName', 'recordSearch']) $(id).value = '';
     },
   };
