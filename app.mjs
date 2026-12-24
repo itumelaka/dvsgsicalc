@@ -470,7 +470,7 @@ async function prepareLogin() {
       });
     }
     const google = window.google.accounts.id;
-    google.initialize({ client_id: settings.clientId, hd: settings.domain, callback: signIn });
+    google.initialize({ client_id: settings.clientId, callback: signIn });
     google.renderButton($('googleButton'), { type: 'standard', theme: 'outline', size: 'large' });
     googleInitialized = true;
   } catch (error) {

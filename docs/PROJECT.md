@@ -24,4 +24,4 @@ Pada 23–24 Disember 2026, aliran login → maklumat ladang → simpan → seja
 EBV, ramalan kesuburan, norma khusus baka, carta purata GSI bulanan tanpa data rujukan, pemadaman cloud oleh pengguna, dan pengesahan rasmi sistem sebagai alat diagnostik.
 
 ## Baki tugas
-Senarai admin dan pegawai yang dibenarkan; ujian pada telefon sebenar; semakan SOP, keselamatan data, dan kelulusan penggunaan organisasi. Rujuk [checkpoint](CHECKPOINT_2026-11-22.md) serta [security](SECURITY_RELEASE.md).
+Admin negeri dan daerah apabila penggunaan diperluas; ujian pada telefon sebenar; semakan SOP, keselamatan data, dan kelulusan penggunaan organisasi. Rujuk [checkpoint](CHECKPOINT_2026-11-22.md) serta [security](SECURITY_RELEASE.md).

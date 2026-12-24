@@ -1,5 +1,11 @@
 # Changelog — DVS GSI Calculator
 
+## 24 Disember 2026 (v21)
+- **Admin:** akaun dalam tetapan Cloudflare `GSI_ADMIN_EMAILS` boleh melihat rekod dan maklumat ladang semua pegawai. Pegawai lain kekal melihat data sendiri sahaja.
+- API menerima alamat `@gmail.com` hanya jika alamat itu dinamakan dalam `GSI_ADMIN_EMAILS`. Semua Gmail lain ditolak.
+- Pemilih akaun Google tidak lagi ditapis kepada domain DVS. Penolakan dibuat oleh API seperti biasa.
+- Versi cache: `dvs-gsi-clay-v21`.
+
 ## 24 Disember 2026 (v20)
 - **Content Security Policy:** hanya kod aplikasi sendiri dan log masuk Google boleh berjalan; data hanya boleh dihantar ke API GSI dan Google.
 - Aplikasi enggan berjalan di dalam bingkai laman lain (perlindungan clickjacking).

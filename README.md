@@ -1,12 +1,12 @@
 # DVS GSI Calculator 3D
 
 **Aplikasi:** https://itumelaka.github.io/dvsgsicalc/  
-**Status teknikal (24 Disember 2026, Versi 20):** Login Google DVS, maklumat ladang, pengiraan GSI LIVE, sejarah ikut ladang dan **simpan rekod production ke Google Sheets** telah diuji pada sistem live. Ini **bukan** pengesahan saintifik atau kelulusan penggunaan rasmi organisasi.
+**Status teknikal (24 Disember 2026, Versi 21):** Login Google DVS, maklumat ladang, pengiraan GSI LIVE, sejarah ikut ladang dan **simpan rekod production ke Google Sheets** telah diuji pada sistem live. Ini **bukan** pengesahan saintifik atau kelulusan penggunaan rasmi organisasi.
 
 ## Seni bina LIVE
 
 - **Frontend:** GitHub Pages / PWA 3D.
-- **Login:** Google Identity Services; akses cloud memerlukan akaun Google Workspace `@dvs.gov.my` yang disahkan oleh Cloudflare Worker.
+- **Login:** Google Identity Services; akses cloud memerlukan akaun Google Workspace `@dvs.gov.my` yang disahkan oleh Cloudflare Worker. Satu-satunya pengecualian ialah Gmail yang dinamakan sebagai admin dalam `GSI_ADMIN_EMAILS`.
 - **Backend:** Cloudflare Worker `dvs-gsi-api` dengan pengesahan token ID Google.
 - **Pangkalan data tunggal:** Google Sheets sedia ada, tab **Rekod GSI**. Worker menggunakan Google Sheets API dan Service Account production `dvs-gsi-sheets` yang mempunyai akses Editor.
 - **Simpanan:** Butang **Simpan Rekod** menghantar pemeriksaan yang sah ke API; kejayaan dipaparkan selepas respons backend. Sejarah cloud memaparkan rekod yang dibenarkan kepada pengguna.

@@ -1196,8 +1196,12 @@ var googleKeys = createRemoteJWKSet(
 var tokenUrl = "https://oauth2.googleapis.com/token";
 var sheetsScope = "https://www.googleapis.com/auth/spreadsheets";
 var cachedByScope = /* @__PURE__ */ new Map();
+function sameEmail(value) {
+  const email = value.trim().toLowerCase();
+  return email.endsWith("@gmail.com") ? email.slice(0, -10).replaceAll(".", "") + "@gmail.com" : email;
+}
 function emails(value = "") {
-  return value.toLowerCase().split(",").map((email) => email.trim()).filter(Boolean);
+  return value.split(",").map(sameEmail).filter(Boolean);
 }
 async function verifyOfficer(request, env) {
   const match = /^Bearer ([\w.-]{1,8192})$/i.exec(request.headers.get("Authorization") ?? "");
@@ -1219,8 +1223,11 @@ async function verifyOfficer(request, env) {
   if (payload.aud !== env.GOOGLE_CLIENT_ID || !/^\d{1,255}$/.test(payload.sub)) {
     throw new ApiError(401, "invalid_login");
   }
-  const email = typeof payload.email === "string" ? payload.email.toLowerCase() : "";
-  if (payload.hd !== officerDomain || payload.email_verified !== true || !/^[^@\s]+@dvs\.gov\.my$/.test(email)) {
+  const email = typeof payload.email === "string" ? sameEmail(payload.email) : "";
+  const admin = emails(env.GSI_ADMIN_EMAILS).includes(email);
+  const dvsAccount = payload.hd === officerDomain && /^[^@\s]+@dvs\.gov\.my$/.test(email);
+  const namedGmail = admin && payload.hd === void 0 && /^[^@\s]+@gmail\.com$/.test(email);
+  if (payload.email_verified !== true || !(dvsAccount || namedGmail)) {
     throw new ApiError(403, "dvs_account_required");
   }
   const allowedEmails = emails(env.GSI_ALLOWED_EMAILS);
@@ -1233,7 +1240,7 @@ async function verifyOfficer(request, env) {
     email,
     name: name || email,
     expiresAt: payload.exp * 1e3,
-    admin: emails(env.GSI_ADMIN_EMAILS).includes(email)
+    admin
   };
 }
 async function exchangeServiceToken(secret, scope) {

@@ -5,6 +5,7 @@
 ## Seni bina dan akses
 - Frontend HTTPS di GitHub Pages, backend HTTPS Cloudflare Worker `dvs-gsi-api`, data dalam satu spreadsheet Google Sheets Restricted.
 - Backend mengesahkan Google ID token (signature/JWKS, issuer, audience, hosted domain `dvs.gov.my`, `email_verified`, `sub`); frontend sahaja bukan kawalan akses.
+- **Admin** ditetapkan dalam `GSI_ADMIN_EMAILS` di Cloudflare (dipisahkan dengan koma). Gmail hanya diterima jika alamatnya disenaraikan di situ; akaun tersebut wajib menggunakan 2-Step Verification dan tidak dikongsi. Buang alamat daripada tetapan untuk menarik balik akses.
 - Service Account production mengakses Sheets melalui JSON private key yang disimpan dalam Cloudflare encrypted Secret. **Jangan** letak credential/token dalam kod, GitHub, log atau screenshot.
 - GET sejarah dan eksport CSV ditapis mengikut pemilikan rekod (melainkan identiti ditetapkan admin oleh konfigurasi).
 - POST perlu input sah, pengguna login, dan `GSI_WRITES_ENABLED=true`; penggunaan ID rekod UUID mengurangkan risiko pendua pada retry.
@@ -28,7 +29,8 @@
 - **Disahkan oleh bukti pengguna:** Login DVS, paparan kalkulator LIVE, GET sejarah HTTP 200, POST simpan yang memberi pengesahan dan baris sepadan dalam Google Sheets.
 - **Dikekalkan:** Spreadsheet utama, Service Account production, Cloudflare Worker production, kebenaran fail Restricted.
 - **Tidak dilaksanakan:** GAS, staging baharu, rekod dummy, fungsi Padam cloud.
-- **Belum selesai:** semak senarai admin dan pegawai yang dibenarkan, serta kelulusan operasi sebelum peluasan penggunaan.
+- **Dikemas kini 24 Disember 2026:** admin ITU telah ditetapkan; semua pegawai `@dvs.gov.my` boleh log masuk. Admin negeri dan daerah akan ditetapkan apabila penggunaan diperluas.
+- **Belum selesai:** kelulusan operasi sebelum peluasan penggunaan.
 
 ## Semakan penerimaan fungsian (rujukan)
 - (2500, 9.2, 8.8) → GSI 0.72%.

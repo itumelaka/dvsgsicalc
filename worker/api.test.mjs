@@ -108,7 +108,7 @@ globalThis.fetch = async (url, options) => {
 
 function idToken({ email = 'pilot@dvs.gov.my', sub = '111', hd = 'dvs.gov.my',
   verified = true, expires = '10m', audience = env.GOOGLE_CLIENT_ID, key = privateKey } = {}) {
-  return new SignJWT({ name: 'Pegawai Ujian', email, email_verified: verified, hd })
+  return new SignJWT({ name: 'Pegawai Ujian', email, email_verified: verified, ...(hd && { hd }) })
     .setProtectedHeader({ alg: 'RS256', kid: jwk.kid })
     .setIssuer('https://accounts.google.com')
     .setAudience(audience)
@@ -185,6 +185,21 @@ test('signed-in officer, strict Workspace domain, signature, audience, expiry, a
   const settings = { ...env, GSI_ALLOWED_EMAILS: 'other@dvs.gov.my' };
   assert.equal((await request('/api/me', { token, settings })).status, 403);
   assert.equal(sheetRequests, 0);
+});
+
+test('only a Gmail address named as admin can sign in from outside DVS', async () => {
+  const settings = { ...env, GSI_ADMIN_EMAILS: 'admin@dvs.gov.my, contoh.itu@gmail.com' };
+  const status = async (overrides, using = settings) =>
+    (await request('/api/me', { token: await idToken({ hd: null, sub: '900', ...overrides }), settings: using })).status;
+  assert.equal(await status({ email: 'contoh.itu@gmail.com' }), 200);
+  assert.equal(await status({ email: 'contohitu@gmail.com' }), 200);
+  assert.equal(await status({ email: 'contoh.itu@gmail.com' }, env), 403);
+  assert.equal(await status({ email: 'contoh.itu2@gmail.com' }), 403);
+  assert.equal(await status({ email: 'contoh.itu@gmail.com', verified: false }), 403);
+  assert.equal(await status({ email: 'contoh.itu@gmail.com.example.com' }), 403);
+  assert.equal(await status({ email: 'contoh.itu@gmail.com', hd: 'example.com' }), 403);
+  assert.equal(await status({ email: 'admin@dvs.gov.my' }), 403);
+  assert.equal(await status({ email: 'pilot@dvs.gov.my', hd: 'dvs.gov.my' }), 200);
 });
 
 test('Google sign-in can be verified before granting access to Sheets', async () => {
