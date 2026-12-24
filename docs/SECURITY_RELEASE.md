@@ -1,6 +1,6 @@
 # Keselamatan & Status Release — DVS GSI Calculator
 
-**Tarikh semakan:** 22 November 2026. **Status:** Aliran production login → kira → baca → simpan ke Sheets telah berjaya diperhatikan menggunakan rekod pemeriksaan sebenar; **belum diluluskan sebagai alat diagnostik rasmi**.
+**Tarikh semakan:** 24 Disember 2026. **Status:** Aliran production login → kira → baca → simpan ke Sheets telah berjaya diperhatikan menggunakan rekod pemeriksaan sebenar; **belum diluluskan sebagai alat diagnostik rasmi**.
 
 ## Seni bina dan akses
 - Frontend HTTPS di GitHub Pages, backend HTTPS Cloudflare Worker `dvs-gsi-api`, data dalam satu spreadsheet Google Sheets Restricted.
@@ -17,8 +17,8 @@
 3. **Polisi dan peranan:** Semak senarai admin yang dibenarkan dan keperluan perkongsian rasmi; jangan andaikan semua akaun `@dvs.gov.my` mempunyai kelulusan penggunaan organisasi.
 4. **Data setempat:** Aplikasi tidak lagi menyimpan rekod dalam pelayar (sejak 23 Disember 2026). Rekod peranti lama, jika ada, tidak dipadam secara automatik. Fail CSV eksport masih boleh mendedahkan data di peranti berkongsi; laporkan kepada pentadbir jika peranti/akaun hilang.
 5. **Kesahihan saintifik:** Julat rujukan sementara bukan ambang klinikal disahkan; semakan pakar dan SOP masih perlu.
-6. **PWA/cache:** Selepas kemas kini, semak versi aplikasi pada peranti; browser/cache lama mungkin menampilkan butang terkunci.
-7. **Ujian/ketahanan:** Bukti LIVE merangkumi bacaan dan **satu** simpanan berjaya, bukan bukti ujian peranan pelbagai pengguna, restore, idempotensi produksi, beban atau integrasi keselamatan lengkap.
+6. **PWA/cache:** Nombor versi dipaparkan di bawah halaman. Setiap release perlu menaikkan `cacheName` dalam `sw.js` dan nombor versi dalam `index.html`.
+7. **Ujian/ketahanan:** Bukti LIVE merangkumi bacaan, simpanan rekod dan ladang, serta penolakan pendua dan akses tanpa login; ia bukan bukti ujian peranan pelbagai pengguna, restore, beban atau integrasi keselamatan lengkap.
 
 ## Keputusan release 22 November 2026
 - **Disahkan oleh bukti pengguna:** Login DVS, paparan kalkulator LIVE, GET sejarah HTTP 200, POST simpan yang memberi pengesahan dan baris sepadan dalam Google Sheets.

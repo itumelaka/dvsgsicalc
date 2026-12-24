@@ -1,7 +1,7 @@
 # Manual Penggunaan — DVS GSI Calculator 3D
 
 **Alamat:** https://itumelaka.github.io/dvsgsicalc/  
-**Kemas kini:** 23 Disember 2026 — fungsi Rekod Peranti dibuang; semua rekod disimpan ke Google Sheets.
+**Kemas kini:** 24 Disember 2026 — Versi 18.
 
 ## 1. Log masuk
 1. Buka laman dalam Chrome, Edge atau Safari semasa internet tersedia.
@@ -37,7 +37,7 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 - **Muat Semula Sejarah:** baca data semasa dari Google Sheets.
 - **Tapisan dan ringkasan:** pilih ladang dan julat tarikh; purata GSI dan bilangan ayam dikira daripada rekod yang dipaparkan.
 - **Cetak:** tekan **Cetak** di sebelah nama ladang untuk laporan ladang itu sahaja, atau **Cetak Semua Ladang** di bawah ringkasan. Julat tarikh yang dipilih turut digunakan.
-- **Eksport CSV:** muat turun rekod mengikut tapisan; lindungi fail eksport kerana boleh mengandungi nama pegawai dan lokasi.
+- **Eksport CSV:** muat turun rekod mengikut tapisan; lindungi fail eksport kerana boleh mengandungi nama pegawai dan nama ladang.
 - **Cetak / PDF:** buka fungsi cetak/pengesahan pelayar.
 - **Reset:** kosongkan borang untuk pemeriksaan seterusnya; **tidak memadam rekod yang telah disimpan**.
 - **Padam:** **belum tersedia** untuk rekod Google Sheets dalam release ini.
@@ -46,7 +46,8 @@ Formula: `GSI (%) = (Testis kiri + Testis kanan) / Berat badan × 100`.
 - Tanpa internet, kalkulator boleh dibuka selepas aplikasi pernah dibuka semasa ada talian, tetapi **rekod tidak boleh disimpan**. Catat bacaan dalam buku, kemudian masukkan ke sistem apabila ada talian.
 - Android: Chrome → **Install app / Add to Home screen**. iPhone: Safari → **Share → Add to Home Screen**.
 - **Log masuk, sejarah, simpan dan eksport CSV memerlukan internet.**
-- Jika masih nampak butang Simpan berwarna kelabu selepas release terkini, tutup dan buka semula aplikasi dua kali, atau tekan **Ctrl + Shift + R** pada komputer.
+- Nombor versi dipaparkan di bawah halaman. Jika versi pada telefon lebih lama, tutup dan buka semula aplikasi, atau tekan **Ctrl + Shift + R** pada komputer.
+- Animasi telur keluar selepas **Teruskan Ambil Data**. Tekan skrin selepas ayam keluar untuk terus ke kalkulator.
 
 ## 6. Perhatian keselamatan dan saintifik
 - Gunakan peranti dan akaun yang dibenarkan, kemudian **Log Keluar** pada peranti berkongsi.

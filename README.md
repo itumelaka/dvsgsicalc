@@ -1,11 +1,11 @@
 # DVS GSI Calculator 3D
 
 **Aplikasi:** https://itumelaka.github.io/dvsgsicalc/  
-**Status teknikal (22 November 2026):** Login Google DVS, pengiraan GSI LIVE, bacaan sejarah dan **simpan rekod production ke Google Sheets** telah berjaya diperhatikan. Ini **bukan** pengesahan saintifik atau kelulusan penggunaan rasmi organisasi.
+**Status teknikal (24 Disember 2026, Versi 18):** Login Google DVS, maklumat ladang, pengiraan GSI LIVE, sejarah ikut ladang dan **simpan rekod production ke Google Sheets** telah diuji pada sistem live. Ini **bukan** pengesahan saintifik atau kelulusan penggunaan rasmi organisasi.
 
 ## Seni bina LIVE
 
-- **Frontend:** GitHub Pages / PWA 3D Clay.
+- **Frontend:** GitHub Pages / PWA 3D.
 - **Login:** Google Identity Services; akses cloud memerlukan akaun Google Workspace `@dvs.gov.my` yang disahkan oleh Cloudflare Worker.
 - **Backend:** Cloudflare Worker `dvs-gsi-api` dengan pengesahan token ID Google.
 - **Pangkalan data tunggal:** Google Sheets sedia ada, tab **Rekod GSI**. Worker menggunakan Google Sheets API dan Service Account production `dvs-gsi-sheets` yang mempunyai akses Editor.
@@ -26,9 +26,9 @@ Semua berat dalam **gram**. Contoh: (9.2 + 8.8) / 2500 × 100 = **0.72%**.
 ## Cara mula
 
 1. Buka aplikasi dalam pelayar dan log masuk menggunakan akaun Google DVS `@dvs.gov.my`.
-2. Masukkan ID ayam, baka, umur (bulan), tarikh, lokasi dan berat badan/testis dalam gram. Nama pegawai akan menggunakan profil Google ketika mod cloud.
+2. Isi maklumat ladang (nama, pemilik, no. telefon, ID Premis jika ada) dan tekan **Teruskan Ambil Data**. Kemudian masukkan ID ayam, baka, umur (bulan), tarikh dan berat badan/testis dalam gram. Nama pegawai diambil daripada akaun Google.
 3. Semak pengiraan LIVE dan kategori; tekan **Simpan Rekod** untuk simpan ke Google Sheets. Tunggu mesej pengesahan.
-4. Tekan **Muat Semula Sejarah** untuk membaca semula rekod cloud; **Eksport CSV** untuk rekod yang tersedia dan **Cetak / PDF** untuk laporan.
+4. Tekan **Muat Semula Sejarah** untuk membaca semula rekod cloud; **Eksport CSV** dan **Cetak** mengikut ladang atau tarikh.
 5. Tanpa internet, hanya kalkulator boleh digunakan. Catat bacaan dalam buku dan masukkan ke sistem apabila ada talian; rujuk [manual](docs/USER_MANUAL.md).
 
 ## Pencapaian & dokumentasi
