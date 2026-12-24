@@ -1,6 +1,6 @@
 # Changelog — DVS GSI Calculator
 
-## 24 Disember 2026 (v24)
+## 24 Disember 2026 (v24 + API ab710388)
 - **Sekat pegawai** kini menggunakan senarai pilihan. Pegawai masuk ke senarai selepas log masuk kali pertama; untuk orang lain, pilih **E-mel lain**.
 - API mencatat nama dan e-mel pegawai sekali sahaja dalam `Log Admin` (`LOG MASUK PERTAMA`). Kegagalan mencatat tidak menghalang log masuk. Senarai dihantar kepada admin utama sahaja.
 - Akses terus ke Google Sheet dikecilkan kepada pemilik, admin utama, akaun sistem dan pengarah (baca sahaja). Editor tidak boleh lagi mengubah perkongsian.
