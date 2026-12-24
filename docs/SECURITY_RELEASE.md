@@ -16,11 +16,14 @@
 - **Data peribadi pemilik ladang** (nama dan no. telefon) disimpan dalam tab `Ladang` yang Restricted. Pegawai hanya melihat ladang yang disimpannya sendiri; admin melihat semua. Data ini tidak disimpan dalam pelayar dan no. telefon tidak dicetak dalam laporan.
 
 - **Content Security Policy** pada halaman menyekat skrip sisipan dan penghantaran data ke hos lain. Jika menambah perkhidmatan luar atau menukar alamat API, kemas kini senarai dalam `index.html`.
+- **Had permintaan:** 60 seminit bagi setiap akaun dalam setiap instance Worker. Ini perlindungan asas kuota, bukan had global.
+- **Ujian automatik:** `.github/workflows/ujian.yml` memeriksa ujian, kebergantungan dan bundle pada setiap push. Deploy API kekal manual.
+- **Gambar dokumentasi** dibuat daripada data contoh sahaja kerana repo ini awam. Jangan tambah tangkapan skrin data sebenar.
 - **Clickjacking:** aplikasi berhenti jika dibuka dalam bingkai laman lain, kerana GitHub Pages tidak menyokong header `frame-ancestors`.
 - **Kebergantungan:** `npm audit` dalam `worker/` bersih pada 24 Disember 2026.
 
 ## Risiko dan pemerhatian
-1. **Source dan deployment:** Diselaraskan pada 24 Disember 2026. `worker/release/dvs-gsi-api.js` dalam `main` sama dengan versi live `83cb998b`. Versi sebelumnya, `5569d462`, kekal dalam Cloudflare untuk rollback.
+1. **Source dan deployment:** Diselaraskan pada 24 Disember 2026. `worker/release/dvs-gsi-api.js` dalam `main` sama dengan versi live `c7ddd3a7`. Versi sebelumnya, `83cb998b`, kekal dalam Cloudflare untuk rollback.
 2. **Credential jangka panjang:** Private key Service Account perlu dikendalikan secara sulit; pertimbangkan rancangan key rotation terkawal dan kebenaran minimum, bukan memutar kunci tanpa rollback.
 3. **Polisi dan peranan:** Semak senarai admin yang dibenarkan dan keperluan perkongsian rasmi; jangan andaikan semua akaun `@dvs.gov.my` mempunyai kelulusan penggunaan organisasi.
 4. **Data setempat:** Aplikasi tidak lagi menyimpan rekod dalam pelayar (sejak 23 Disember 2026). Rekod peranti lama, jika ada, tidak dipadam secara automatik. Fail CSV eksport masih boleh mendedahkan data di peranti berkongsi; laporkan kepada pentadbir jika peranti/akaun hilang.

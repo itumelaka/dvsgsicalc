@@ -1,7 +1,7 @@
 # DVS GSI Calculator 3D
 
 **Aplikasi:** https://itumelaka.github.io/dvsgsicalc/  
-**Status teknikal (24 Disember 2026, Versi 22):** Login Google DVS, maklumat ladang, pengiraan GSI LIVE, sejarah ikut ladang dan **simpan rekod production ke Google Sheets** telah diuji pada sistem live. Ini **bukan** pengesahan saintifik atau kelulusan penggunaan rasmi organisasi.
+**Status teknikal (24 Disember 2026, Versi 23):** Login Google DVS, maklumat ladang, pengiraan GSI LIVE, sejarah ikut ladang dan **simpan rekod production ke Google Sheets** telah diuji pada sistem live. Ini **bukan** pengesahan saintifik atau kelulusan penggunaan rasmi organisasi.
 
 ## Seni bina LIVE
 
@@ -29,7 +29,7 @@ Semua berat dalam **gram**. Contoh: (9.2 + 8.8) / 2500 × 100 = **0.72%**.
 2. Isi maklumat ladang (nama, pemilik, no. telefon, ID Premis jika ada) dan tekan **Teruskan Ambil Data**. Kemudian masukkan ID ayam, baka, umur (bulan), tarikh dan berat badan/testis dalam gram. Nama pegawai diambil daripada akaun Google.
 3. Semak pengiraan LIVE dan kategori; tekan **Simpan Rekod** untuk simpan ke Google Sheets. Tunggu mesej pengesahan.
 4. Tekan **Muat Semula Sejarah** untuk membaca semula rekod cloud; **Eksport CSV** dan **Cetak** mengikut ladang atau tarikh.
-5. Tanpa internet, hanya kalkulator boleh digunakan. Catat bacaan dalam buku dan masukkan ke sistem apabila ada talian; rujuk [manual](docs/USER_MANUAL.md).
+5. Tanpa internet, hanya kalkulator boleh digunakan. Catat bacaan dalam buku dan masukkan ke sistem apabila ada talian; rujuk [manual](docs/USER_MANUAL.md), [manual bergambar (PDF)](docs/Manual-GSI-Calculator.pdf), [slaid latihan](docs/Slaid-GSI-Calculator.pptx).
 
 ## Pencapaian & dokumentasi
 

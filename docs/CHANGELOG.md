@@ -1,5 +1,12 @@
 # Changelog — DVS GSI Calculator
 
+## 24 Disember 2026 (v23 + API c7ddd3a7)
+- CSP lebih ketat: gaya halaman dipindahkan ke `app.css` dan elemen `<style>` sisipan tidak lagi dibenarkan.
+- API mengehadkan setiap akaun kepada 60 permintaan seminit bagi setiap instance Worker, supaya kuota Google Sheets tidak dihabiskan oleh satu akaun.
+- GitHub Actions menjalankan ujian aplikasi, ujian API, `npm audit` dan semakan bundle pada setiap push.
+- [Manual pengguna bergambar](Manual-GSI-Calculator.pdf) (26 muka) dan [slaid latihan](Slaid-GSI-Calculator.pptx) (30 slaid, teks boleh diedit, boleh diimport ke Canva). Semua gambar menggunakan data contoh.
+- Versi cache: `dvs-gsi-clay-v23`.
+
 ## 24 Disember 2026 (v22 + API 83cb998b)
 - **Urus Sistem** untuk admin utama: lantik atau buang admin, sekat pegawai, betulkan, batalkan atau pulihkan rekod, tukar julat GSI, urus senarai baka dan lihat log.
 - Tab baharu `Log Admin` dalam Google Sheets menyimpan setiap perubahan: tarikh, oleh siapa, tindakan dan sebab. Baris hanya ditambah, tidak diubah.
