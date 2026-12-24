@@ -3,6 +3,7 @@ import { officerDomain, verifyOfficer } from './auth.mjs';
 import { adminAction, adminView, checkedBreed, withAccess } from './control.mjs';
 import { ApiError } from './errors.mjs';
 import { FarmSheet, validateFarm } from './farms.mjs';
+import { slowDown } from './limits.mjs';
 import { RecordSheet, recordKeyPattern, sheetsDiagnostics, sheetsFailure, validateRecord } from './sheets.mjs';
 
 const recordPath = '/api/records';
@@ -68,6 +69,7 @@ async function handle(request, env, path, method) {
   if (path !== '/api/me' && !sheetsConfigured(env)) throw new ApiError(503, 'api_unconfigured');
 
   const identity = await verifyOfficer(request, env);
+  slowDown(identity.sub);
   const officer = sheetsConfigured(env) ? await withAccess(identity, env) : identity;
   if (path === '/api/me') {
     return json({ name: officer.name, email: officer.email, expiresAt: officer.expiresAt,

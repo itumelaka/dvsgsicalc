@@ -1,0 +1,28 @@
+name: Ujian
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ujian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/*.test.mjs
+      - run: npm ci --ignore-scripts
+        working-directory: worker
+      - run: npm test
+        working-directory: worker
+      - run: npm audit --audit-level=high
+        working-directory: worker
+      - name: Bundle dalam repo sama dengan kod sumber
+        working-directory: worker
+        run: npx esbuild index.mjs --bundle --format=esm --platform=browser --target=es2024 --outfile=/tmp/api.js && cmp /tmp/api.js release/dvs-gsi-api.js

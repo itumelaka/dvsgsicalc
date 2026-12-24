@@ -4,6 +4,7 @@ import { exportJWK, exportPKCS8, generateKeyPair, SignJWT } from 'jose';
 import { recordHeaders } from '../record.mjs';
 import { currentState, forgetControl, logHeaders } from './control.mjs';
 import worker from './index.mjs';
+import { forgetLimits } from './limits.mjs';
 
 const { privateKey, publicKey } = await generateKeyPair('RS256', { extractable: true });
 const jwk = { ...await exportJWK(publicKey), kid: 'k', alg: 'RS256' };
@@ -24,6 +25,7 @@ beforeEach(() => {
   beforeWrite = null;
   markers = new Set();
   forgetControl();
+  forgetLimits();
 });
 after(() => { globalThis.fetch = realFetch; });
 const entered = row => row.values.map(cell => cell.userEnteredValue.stringValue ?? cell.userEnteredValue.numberValue);
@@ -195,6 +197,14 @@ test('a correction that loses a race leaves no second active row', async () => {
   const reply = await act('correctRecord', { recordKey: body.recordKey, newKey: crypto.randomUUID(), record: { ...body, left: '7.5' }, reason: 'Tersilap taip' });
   assert.equal(reply.error, 'record_changed');
   assert.equal((await call('records', ali)).records.length, 0);
+});
+
+test('one account sending too much is slowed down without affecting others', async () => {
+  await call('admin', owner);
+  const replies = [];
+  for (let index = 0; index < 62; index += 1) replies.push((await call('me', ali)).status);
+  assert.deepEqual([replies[0], replies[59], replies[60]], [200, 200, 429]);
+  assert.equal((await call('me', siti)).status, 200);
 });
 
 test('the latest log row wins and unknown rows are ignored', () => {

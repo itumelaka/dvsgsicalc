@@ -1871,6 +1871,17 @@ var FarmSheet = class extends RecordSheet {
   }
 };
 
+// limits.mjs
+var limitPerMinute = 60;
+var recent = /* @__PURE__ */ new Map();
+function slowDown(account) {
+  const now = Date.now();
+  if (recent.size > 5e3) recent.clear();
+  const times = (recent.get(account) ?? []).filter((time) => now - time < 6e4);
+  if (times.length >= limitPerMinute) throw new ApiError(429, "too_many_requests");
+  recent.set(account, [...times, now]);
+}
+
 // index.mjs
 var recordPath = "/api/records";
 var maxBodyBytes = 8192;
@@ -1928,6 +1939,7 @@ async function handle(request, env, path, method) {
   if (path === "/api/config") return json({ clientId: env.GOOGLE_CLIENT_ID, domain: officerDomain });
   if (path !== "/api/me" && !sheetsConfigured(env)) throw new ApiError(503, "api_unconfigured");
   const identity = await verifyOfficer(request, env);
+  slowDown(identity.sub);
   const officer = sheetsConfigured(env) ? await withAccess(identity, env) : identity;
   if (path === "/api/me") {
     return json({
